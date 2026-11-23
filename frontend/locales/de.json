@@ -56,7 +56,10 @@
     "dateToOrder": "Bestelldatum",
     "dateToStore": "Datum zum Benötigen",
     "orderSend": "Bestellung an Lieferanten senden.",
-    "clearDate": "Filter löschen"
+    "clearDate": "Filter löschen",
+    "productFilter": "Produktcode",
+    "real": "Auf Lager",
+    "diff": "Differenz"
   },
   "profile": {
     "account": "Kontoinformationen",
@@ -128,7 +131,11 @@
     "updated": "Shop erfolgreich aktualisiert",
     "created": "Shop erfolgreich erstellt",
     "deleted": "Shop erfolgreich gelöscht",
-    "window": "Prognosefenster"
+    "window": "Prognosefenster",
+    "plugins": {
+      "overview": "Wenn Sie eines dieser E-Commerce-Systeme verwenden, können Sie unser Plugin einfach integrieren. Auf die gleiche Weise können Sie unsere Vorlage für den Google Tag Manager nutzen.",
+      "integration": "Siehe Integrationsanleitung für Plugins"
+    }
   },
   "validation": {
     "url": "Die URL muss weniger als 50 Zeichen haben",
@@ -224,7 +231,13 @@
   },
   "tracking": {
     "visitors": "Eindeutige Besucher",
-    "orders": "Bestellungen"
+    "orders": "Bestellungen",
+    "customerWay": "Kundenpfad",
+    "wayProb": "Wahrscheinlichkeit des Kundenpfads",
+    "from": "Von",
+    "to": "Bis",
+    "prob": "Wahrscheinlichkeit",
+    "tags": "Tags"
   },
   "tooltips": {
     "logout": "Abmelden",
@@ -275,7 +288,9 @@
       "actions": "Aktionen"
     },
     "updated": "Rechnung erfolgreich aktualisiert",
-    "created": "Rechnung erfolgreich erstellt"
+    "created": "Rechnung erfolgreich erstellt",
+    "confirm": "Rechnung wirklich löschen?",
+    "deleted": "Rechnung erfolgreich gelöscht"
   },
   "order": {
     "title": "Bestellungen",
@@ -296,5 +311,14 @@
     "thinking": "Denke nach...",
     "placeholder": "Wie laufen meine Shops?",
     "error": "Der Assistent ist derzeit nicht verfügbar. Versuchen Sie es später erneut."
+  },
+  "upgrade": {
+    "btn": "Tarif upgraden",
+    "text": "Wechseln Sie zum Standard-Tarif! Im Standard-Tarif erhalten Sie bessere Prognosemodelle.",
+    "title": "Upgraden Sie Ihren Tarif.",
+    "description": "Um einen kostenpflichtigen Tarif zu wählen, wählen Sie den passenden aus der Liste sowie den jährlichen oder monatlichen Zahlungszeitraum.",
+    "year": "Jährlich zahlen",
+    "mothly": "pro Monat",
+    "selectPlan": "Neuen Tarif auswählen"
   }
 }

@@ -23,7 +23,8 @@
     "social": "Prihláste sa cez sociálne siete",
     "askForEmailInfo": "",
     "emailForDemo": "",
-    "continueToDemo": ""
+    "continueToDemo": "",
+    "askForEmail": "Zanechajte nám prosím svoj e-mail."
   },
   "error": "Ups :( niečo sa pokazilo.",
   "restore": {
@@ -54,7 +55,11 @@
     "sendOrder": "Odoslať dodávateľovi",
     "dateToOrder": "Dátum objednania",
     "dateToStore": "Odporúčaný dátum doskladnenia ",
-    "orderSend": "Objednávka odoslaná dodávateľovi."
+    "orderSend": "Objednávka odoslaná dodávateľovi.",
+    "productFilter": "Kód produktu",
+    "real": "Na sklade",
+    "diff": "Rozdiel",
+    "clearDate": "Vymazať filter"
   },
   "profile": {
     "account": "Informácie o účte",
@@ -126,7 +131,11 @@
     "updated": "Obchod úspešne aktualizovaný",
     "created": "Obchod úspešne pridaný",
     "deleted": "Obchod úspešne vymazaný",
-    "window": "Dlžka predikčného okna"
+    "window": "Dlžka predikčného okna",
+    "plugins": {
+      "overview": "Ak používate niektorý z týchto e-commerce systémov, môžete jednoducho integrovať náš plugin. Rovnakým spôsobom môžete použiť našu šablónu pre Google Tag Manager.",
+      "integration": "Pozri manuál integrácie pluginov"
+    }
   },
   "validation": {
     "url": " URL musí mať menej ako 50 znakov",
@@ -223,7 +232,13 @@
   },
   "tracking": {
     "visitors": "Unikátny návštevníci",
-    "orders": "Objednávky"
+    "orders": "Objednávky",
+    "customerWay": "Cesta zákazníka",
+    "wayProb": "Pravdepodobnosť cesty zákazníka",
+    "from": "Z",
+    "to": "Do",
+    "prob": "Pravdepodobnosť",
+    "tags": "Štítky"
   },
   "tooltips": {
     "logout": "Odhlásiť",
@@ -274,7 +289,9 @@
       "actions": "Akcie"
     },
     "updated": "Faktúra úspešne aktualizovaná",
-    "created": "Faktúra úspešne vytvorená"
+    "created": "Faktúra úspešne vytvorená",
+    "confirm": "Naozaj zmazať faktúru?",
+    "deleted": "Faktúra bola úspešne zmazaná"
   },
   "order": {
     "title": "Objednávky",
@@ -284,7 +301,10 @@
     "paid": "Zaplacecno",
     "price": "Cena",
     "success": "Vaša objednávka bola dokončená",
-    "created": "Dátum"
+    "created": "Dátum",
+    "add": "Vytvoriť objednávku",
+    "new": "Pridať novú objednávku",
+    "plan": "Vyberte plán na objednanie"
   },
   "assistant": {
     "title": "AI asistent",
@@ -292,5 +312,14 @@
     "thinking": "Premýšľam...",
     "placeholder": "Ako sa darí mojim obchodom?",
     "error": "Asistent teraz nie je dostupný. Skúste to neskôr."
+  },
+  "upgrade": {
+    "btn": "Upgradovať plán",
+    "text": "Prejdite na plán Standard! V štandardnom pláne získate lepšie predikčné modely.",
+    "title": "Upgradujte svoj plán.",
+    "description": "Pre výber platenej varianty zvoľte správny plán zo zoznamu a ročnú alebo mesačnú platbu.",
+    "year": "Platiť ročne",
+    "mothly": "mesačne",
+    "selectPlan": "Vyberte nový plán"
   }
 }

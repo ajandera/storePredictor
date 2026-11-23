@@ -56,7 +56,10 @@
     "dateToOrder": "Datum objednání",
     "dateToStore": "Datum potřeby",
     "orderSend": "Objednávka odeslána dodavateli.",
-    "clearDate": "Smazat filtr"
+    "clearDate": "Smazat filtr",
+    "productFilter": "Kód produktu",
+    "real": "Na skladě",
+    "diff": "Rozdíl"
   },
   "profile": {
     "account": "Informace o účtu",
@@ -128,7 +131,11 @@
     "updated": "Obchod úspěčně aktualizovaný",
     "created": "Obchod úspěčně přidaný",
     "deleted": "Obchod úspěčně smazaný",
-    "window": "Délka predikčního okna"
+    "window": "Délka predikčního okna",
+    "plugins": {
+      "overview": "Pokud používáte některý z těchto e-commerce systémů, můžete snadno integrovat náš plugin. Stejným způsobem můžete použít naši šablonu pro Google Tag Manager.",
+      "integration": "Viz manuál integrace pluginů"
+    }
   },
   "validation": {
     "url": "Url usí být kratší než 50 znaků.",
@@ -224,7 +231,13 @@
   },
   "tracking": {
     "visitors": "Unikátní návštěvníci",
-    "orders": "Objednávky"
+    "orders": "Objednávky",
+    "customerWay": "Cesta zákazníka",
+    "wayProb": "Pravděpodobnost cesty zákazníka",
+    "from": "Z",
+    "to": "Do",
+    "prob": "Pravděpodobnost",
+    "tags": "Štítky"
   },
   "tooltips": {
     "logout": "Odhlásit",
@@ -275,7 +288,9 @@
       "actions": "Akce"
     },
     "updated": "Faktura úspěšně aktualizovaná",
-    "created": "Faktura úspěšně vytvořená"
+    "created": "Faktura úspěšně vytvořená",
+    "confirm": "Opravdu smazat fakturu?",
+    "deleted": "Faktura byla úspěšně smazána"
   },
   "order": {
     "title": "Objednávky",
@@ -285,7 +300,10 @@
     "paid": "Zaplaceno",
     "price": "Cena",
     "success": "Vaše objednávka byla úspěšně dokončená",
-    "created": "Datum"
+    "created": "Datum",
+    "add": "Vytvořit objednávku",
+    "new": "Přidat novou objednávku",
+    "plan": "Vyberte plán k objednání"
   },
   "assistant": {
     "title": "AI asistent",
@@ -293,5 +311,14 @@
     "thinking": "Přemýšlím...",
     "placeholder": "Jak se daří mým obchodům?",
     "error": "Asistent teď není dostupný. Zkuste to později."
+  },
+  "upgrade": {
+    "btn": "Upgradovat plán",
+    "text": "Přejděte na plán Standard! Ve standardním plánu získáte lepší predikční modely.",
+    "title": "Upgradujte svůj plán.",
+    "description": "Pro výběr placeného plánu zvolte ten správný ze seznamu a roční nebo měsíční platbu.",
+    "year": "Platit ročně",
+    "mothly": "měsíčně",
+    "selectPlan": "Vyberte nový plán"
   }
 }
