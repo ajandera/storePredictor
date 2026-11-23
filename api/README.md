@@ -105,6 +105,9 @@ an [MCP](https://modelcontextprotocol.io) server ([`src/assistant`](src/assistan
 - `/v1/mcp` serves the same tools over streamable HTTP for external MCP clients, same Bearer token.
 - Configuration: `OLLAMA_HOST` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `qwen2.5:7b`).
   The model must support tool calling. In docker-compose Ollama runs on the host (`host.docker.internal`).
+- There is no built-in rate limit. Both endpoints require login, a question is limited to 2000 characters and
+  a request to 3 minutes, but Ollama answers one request at a time. If you expose an instance to many users
+  or to the internet, limit `/v1/ask` and `/v1/mcp` on your reverse proxy (e.g. nginx `limit_req`).
 
 ```
 ollama pull qwen2.5:7b
