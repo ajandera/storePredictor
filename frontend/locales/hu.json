@@ -20,9 +20,9 @@
     "forgotEmail": "Regisztr\u00e1ci\u00f3s e-mail",
     "setNewPw": "\u00daj jelsz\u00f3 hozz\u00e1ad\u00e1sa",
     "restoreSend": "\u00daj jelsz\u00f3 be\u00e1ll\u00edt\u00e1sa",
-    "social": "Jelentkezzen be közösségi oldallal",
-    "askForEmail": "Kérjük, hagyjon elérhetőséget",
-    "askForEmailInfo": "Maradjunk kapcsolatban. Hagyjon nekünk egy e-mailt, és tekintse meg a storePredictor alkalmazást ingyenesen és regisztráció nélkül.",
+    "social": "Jelentkezzen be k\u00f6z\u00f6ss\u00e9gi oldallal",
+    "askForEmail": "K\u00e9rj\u00fck, hagyjon el\u00e9rhet\u0151s\u00e9get",
+    "askForEmailInfo": "Maradjunk kapcsolatban. Hagyjon nek\u00fcnk egy e-mailt, \u00e9s tekintse meg a storePredictor alkalmaz\u00e1st ingyenesen \u00e9s regisztr\u00e1ci\u00f3 n\u00e9lk\u00fcl.",
     "emailForDemo": "E-mail",
     "continueToDemo": "Folytatni"
   },
@@ -56,7 +56,7 @@
     "dateToOrder": "Megrendel\u00e9s d\u00e1tuma",
     "dateToStore": "Sz\u00fcks\u00e9ges id\u0151pont",
     "orderSend": "Megrendel\u00e9s elk\u00fcld\u00e9se a sz\u00e1ll\u00edt\u00f3nak.",
-    "clearDate": "Tiszta szűrő"
+    "clearDate": "Tiszta sz\u0171r\u0151"
   },
   "profile": {
     "account": "Sz\u00e1mlainform\u00e1ci\u00f3k",
@@ -79,7 +79,7 @@
     "email": "E-mail",
     "street": "Utca",
     "city": "V\u00e1ros",
-    "zip": "Postai irányítószám",
+    "zip": "Postai ir\u00e1ny\u00edt\u00f3sz\u00e1m",
     "countrycode": "Orsz\u00e1gk\u00f3d",
     "companynumber": "C\u00e9gsz\u00e1m",
     "vatnumber": "V\u00e1mtarifasz\u00e1m",
@@ -106,7 +106,7 @@
     "website": "Illessze be ezt a szkriptet a <head> tag ut\u00e1n a webhely\u00e9n",
     "country": "Orsz\u00e1g",
     "actions": "Tev\u00e9kenys\u00e9gek",
-    "add": "Store hozzáadása",
+    "add": "Store hozz\u00e1ad\u00e1sa",
     "ok": "Ok\u00e9",
     "cancel": "T\u00f6r\u00f6lje",
     "form": {
@@ -128,7 +128,7 @@
     "updated": "A t\u00e1rol\u00f3 sikeresen friss\u00fclt",
     "created": "Sikeresen l\u00e9trehozott t\u00e1rol\u00f3",
     "deleted": "T\u00e1rol\u00f3 sikeresen t\u00f6r\u00f6lve",
-    "window": "Előrejelzési ablak"
+    "window": "El\u0151rejelz\u00e9si ablak"
   },
   "form": {
     "country": "Orsz\u00e1g",
@@ -140,7 +140,7 @@
     "phone": "Telefon",
     "person": "Szem\u00e9ly",
     "actions": "Tev\u00e9kenys\u00e9gek",
-    "zip": "Postai irányítószám",
+    "zip": "Postai ir\u00e1ny\u00edt\u00f3sz\u00e1m",
     "template": "Email sablon sz\u00e1ll\u00edt\u00f3i megrendel\u00e9shez",
     "subject": "T\u00e1rgy:",
     "duedate": "Esed\u00e9kess\u00e9g d\u00e1tuma",
@@ -167,7 +167,7 @@
     "date": "\u00c9rv\u00e9nyes d\u00e1tum beilleszt\u00e9se",
     "amount": "Az \u00f6sszegnek kevesebbnek kell lennie, mint 10 karakter",
     "currency": "A p\u00e9nznemnek 3 karakteres iso k\u00f3dnak kell lennie",
-    "noData": "Nincs elég adat a megjelenítéshez, ellenőrizze a nyomkövetési szkriptet."
+    "noData": "Nincs el\u00e9g adat a megjelen\u00edt\u00e9shez, ellen\u0151rizze a nyomk\u00f6vet\u00e9si szkriptet."
   },
   "tutorials": {
     "tutorial": "Tutorials",
@@ -206,7 +206,8 @@
     "profile": "Profil",
     "users": "Felhaszn\u00e1l\u00f3k",
     "tracking": "Nyomon k\u00f6vet\u00e9s",
-    "orders": "Megrendel\u00e9sek"
+    "orders": "Megrendel\u00e9sek",
+    "assistant": "AI asszisztens"
   },
   "send": "K\u00fcldje el a",
   "dark": "S\u00f6t\u00e9t \u00fczemm\u00f3d",
@@ -235,11 +236,11 @@
     "realInc": "Re\u00e1lj\u00f6vedelem",
     "orders": "Megrendel\u00e9sek",
     "realOrders": "Val\u00f3di megrendel\u00e9sek",
-    "visit": "irányzat",
-    "realVisit": "Val\u00f3di irányzat",
+    "visit": "ir\u00e1nyzat",
+    "realVisit": "Val\u00f3di ir\u00e1nyzat",
     "lead": "Vezet\u0151 \u00e9rt\u00e9k",
     "cr": "Konverzi\u00f3s ar\u00e1ny",
-    "invoices": "Költségek"
+    "invoices": "K\u00f6lts\u00e9gek"
   },
   "info": {
     "cr": "cr",
@@ -296,5 +297,12 @@
     "price": "\u00c1r",
     "success": "Az \u00faj megrendel\u00e9s\u00e9t l\u00e9trehozt\u00e1k",
     "created": "L\u00e9trehozva"
+  },
+  "assistant": {
+    "title": "AI asszisztens",
+    "subtitle": "K\u00e9rdezzen \u00fczletei, rendel\u00e9sei, term\u00e9kei \u00e9s el\u0151rejelz\u00e9sei fel\u0151l",
+    "thinking": "Gondolkodom...",
+    "placeholder": "Hogy \u00e1llnak az \u00fczleteim?",
+    "error": "Az asszisztens jelenleg nem \u00e9rhet\u0151 el. Pr\u00f3b\u00e1lja \u00fajra k\u00e9s\u0151bb."
   }
 }

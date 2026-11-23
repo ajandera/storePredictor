@@ -41,6 +41,8 @@ services:
       - SMTP_URL=mailhog
       - SMTP_PORT=1025
       - API_DOC=true
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=qwen2.5:7b
     volumes: 
       - "../api/src:/application"
     ports:

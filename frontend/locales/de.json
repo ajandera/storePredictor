@@ -181,7 +181,8 @@
     "profile": "Profile",
     "users": "Users",
     "tracking": "Tracking",
-    "orders": "Orders"
+    "orders": "Orders",
+    "assistant": "KI-Assistent"
   },
   "send": "Send",
   "dark": "Dark mode",
@@ -288,5 +289,12 @@
     "price": "Price",
     "success": "Your new order was created",
     "created": "Created"
+  },
+  "assistant": {
+    "title": "KI-Assistent",
+    "subtitle": "Fragen Sie nach Ihren Shops, Bestellungen, Produkten und Prognosen",
+    "thinking": "Denke nach...",
+    "placeholder": "Wie laufen meine Shops?",
+    "error": "Der Assistent ist derzeit nicht verfügbar. Versuchen Sie es später erneut."
   }
 }

@@ -616,6 +616,11 @@ export default class DefaultLayout extends Vue {
       to: "/orders",
     },
     {
+      icon: "mdi-robot-outline",
+      title: "menu.assistant",
+      to: "/assistant",
+    },
+    {
       icon: "mdi-account",
       title: "menu.profile",
       to: "/profile",

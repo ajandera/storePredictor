@@ -179,7 +179,8 @@
     "profile": "Profil",
     "users": "Používatelia",
     "tracking": "Trackovanie",
-    "orders": "Objednávky"
+    "orders": "Objednávky",
+    "assistant": "AI asistent"
   },
   "send": "Poslať",
   "dash": {
@@ -284,5 +285,12 @@
     "price": "Cena",
     "success": "Vaša objednávka bola dokončená",
     "created": "Dátum"
+  },
+  "assistant": {
+    "title": "AI asistent",
+    "subtitle": "Opýtajte sa na svoje obchody, objednávky, produkty a predikcie",
+    "thinking": "Premýšľam...",
+    "placeholder": "Ako sa darí mojim obchodom?",
+    "error": "Asistent teraz nie je dostupný. Skúste to neskôr."
   }
 }

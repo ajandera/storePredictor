@@ -20,8 +20,8 @@
     "forgotEmail": "E-mail de \u00eenregistrare",
     "setNewPw": "Ad\u0103uga\u021bi noua dvs. parol\u0103",
     "restoreSend": "Seta\u021bi o nou\u0103 parol\u0103",
-    "social": "Conectați-vă cu Social",
-    "askForEmailInfo": "Să rămânem în legătură. Lăsați-ne un e-mail și vizualizați aplicația storePredictor gratuit și fără înregistrare.",
+    "social": "Conecta\u021bi-v\u0103 cu Social",
+    "askForEmailInfo": "S\u0103 r\u0103m\u00e2nem \u00een leg\u0103tur\u0103. L\u0103sa\u021bi-ne un e-mail \u0219i vizualiza\u021bi aplica\u021bia storePredictor gratuit \u0219i f\u0103r\u0103 \u00eenregistrare.",
     "emailForDemo": "E-mail",
     "continueToDemo": "Continua"
   },
@@ -55,7 +55,7 @@
     "dateToOrder": "Data la comand\u0103",
     "dateToStore": "Data la nevoie",
     "orderSend": "Trimiterea comenzii la furnizor.",
-    "clearDate": "Șterge filtrul"
+    "clearDate": "\u0218terge filtrul"
   },
   "profile": {
     "account": "Informa\u021bii despre cont",
@@ -127,7 +127,7 @@
     "updated": "Magazin actualizat cu succes",
     "created": "Magazin creat cu succes",
     "deleted": "Magazin \u0219ters cu succes",
-    "window": "Fereastra de predicție"
+    "window": "Fereastra de predic\u021bie"
   },
   "form": {
     "country": "\u021aara",
@@ -166,7 +166,7 @@
     "date": "Insera\u021bi data valabil\u0103",
     "amount": "Suma trebuie s\u0103 fie mai mic\u0103 de 10 caractere",
     "currency": "Moneda trebuie s\u0103 fie un cod ISO cu 3 caractere",
-    "noData": "Nu există suficiente date de afișat, verificați scriptul de urmărire."
+    "noData": "Nu exist\u0103 suficiente date de afi\u0219at, verifica\u021bi scriptul de urm\u0103rire."
   },
   "tutorials": {
     "tutorial": "Tutoriale",
@@ -205,7 +205,8 @@
     "profile": "Profil",
     "users": "Utilizatori",
     "tracking": "Urm\u0103rire",
-    "orders": "Comenzi"
+    "orders": "Comenzi",
+    "assistant": "Asistent AI"
   },
   "send": "Trimite\u021bi",
   "dark": "Modul \u00eentunecat",
@@ -234,8 +235,8 @@
     "realInc": "Venituri reale",
     "orders": "Comenzi",
     "realOrders": "Comenzi reale",
-    "visit": "Tendinţă",
-    "realVisit": "Tendinţă real",
+    "visit": "Tendin\u0163\u0103",
+    "realVisit": "Tendin\u0163\u0103 real",
     "lead": "Valoarea plumbului",
     "cr": "Rata de conversie",
     "invoices": "Cheltuieli"
@@ -295,5 +296,12 @@
     "price": "Pre\u021b",
     "success": "Noua dvs. comand\u0103 a fost creat\u0103",
     "created": "Creat"
+  },
+  "assistant": {
+    "title": "Asistent AI",
+    "subtitle": "\u00centreab\u0103 despre magazinele, comenzile, produsele \u0219i previziunile tale",
+    "thinking": "M\u0103 g\u00e2ndesc...",
+    "placeholder": "Cum merg magazinele mele?",
+    "error": "Asistentul nu este disponibil momentan. \u00cencearc\u0103 din nou mai t\u00e2rziu."
   }
 }

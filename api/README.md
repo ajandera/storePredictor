@@ -93,3 +93,20 @@ Publish to Appiary use command from src/docs files
 
     apiary publish --api-name="storepredictorshopapi"
 
+
+## AI assistant (Ollama + MCP)
+
+The old rule based chatbot was replaced by an LLM assistant that reads store data through
+an [MCP](https://modelcontextprotocol.io) server ([`src/assistant`](src/assistant)).
+
+- `POST /v1/ask` with `{"text": "..."}` and `Authorization: Bearer <access token>` answers using a local
+  Ollama model. The model only sees stores of the logged account (read-only tools: `list_stores`,
+  `get_store_stats`, `top_products`, `recent_orders`, `predicted_orders`, `predicted_visitors`).
+- `/v1/mcp` serves the same tools over streamable HTTP for external MCP clients, same Bearer token.
+- Configuration: `OLLAMA_HOST` (default `http://localhost:11434`), `OLLAMA_MODEL` (default `qwen2.5:7b`).
+  The model must support tool calling. In docker-compose Ollama runs on the host (`host.docker.internal`).
+
+```
+ollama pull qwen2.5:7b
+OLLAMA_LIVE=1 go test ./assistant -run Live -v   # smoke test against a real Ollama
+```

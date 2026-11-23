@@ -188,7 +188,8 @@
     "profile": "Profile",
     "users": "Users",
     "tracking": "Tracking",
-    "orders": "Orders"
+    "orders": "Orders",
+    "assistant": "AI assistant"
   },
   "send": "Send",
   "dark": "Dark mode",
@@ -312,5 +313,12 @@
     "year": "Pay yearly",
     "mothly": "per month",
     "selectPlan": "Select new plan"
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "subtitle": "Ask about your stores, orders, products and predictions",
+    "thinking": "Thinking...",
+    "placeholder": "How are my stores doing?",
+    "error": "The assistant is not available right now. Try again later."
   }
 }

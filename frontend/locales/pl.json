@@ -20,11 +20,11 @@
     "forgotEmail": "E-mail rejestracyjny",
     "setNewPw": "Dodaj swoje nowe has\u0142o",
     "restoreSend": "Ustaw nowe has\u0142o",
-    "social": "Zaloguj się za pomocą serwisu społecznościowego",
-    "askForEmail": "Proszę zostaw kontakt",
-    "askForEmailInfo": "Zostańmy w kontakcie. Zostaw nam e-mail i skorzystaj z aplikacji storePredictor za darmo i bez rejestracji.",
+    "social": "Zaloguj si\u0119 za pomoc\u0105 serwisu spo\u0142eczno\u015bciowego",
+    "askForEmail": "Prosz\u0119 zostaw kontakt",
+    "askForEmailInfo": "Zosta\u0144my w kontakcie. Zostaw nam e-mail i skorzystaj z aplikacji storePredictor za darmo i bez rejestracji.",
     "emailForDemo": "E-mail",
-    "continueToDemo": "Kontynuować"
+    "continueToDemo": "Kontynuowa\u0107"
   },
   "error": "Ups :( co\u015b nie tak.",
   "restore": {
@@ -167,7 +167,7 @@
     "date": "Wstawi\u0107 wa\u017cn\u0105 dat\u0119",
     "amount": "Kwota musi by\u0107 mniejsza ni\u017c 10 znak\u00f3w",
     "currency": "Waluta musi by\u0107 3 znakowym kodem iso",
-    "noData": "Brak wystarczającej ilości danych do wyświetlenia, sprawdź skrypt śledzenia."
+    "noData": "Brak wystarczaj\u0105cej ilo\u015bci danych do wy\u015bwietlenia, sprawd\u017a skrypt \u015bledzenia."
   },
   "tutorials": {
     "tutorial": "Samouczki",
@@ -206,7 +206,8 @@
     "profile": "Profil",
     "users": "U\u017cytkownicy",
     "tracking": "\u015aledzenie",
-    "orders": "Zam\u00f3wienia"
+    "orders": "Zam\u00f3wienia",
+    "assistant": "Asystent AI"
   },
   "send": "Wy\u015blij",
   "dark": "Tryb ciemny",
@@ -296,5 +297,12 @@
     "price": "Cena",
     "success": "Twoje nowe zam\u00f3wienie zosta\u0142o utworzone",
     "created": "Utworzony"
+  },
+  "assistant": {
+    "title": "Asystent AI",
+    "subtitle": "Zapytaj o swoje sklepy, zam\u00f3wienia, produkty i prognozy",
+    "thinking": "My\u015bl\u0119...",
+    "placeholder": "Jak radz\u0105 sobie moje sklepy?",
+    "error": "Asystent jest obecnie niedost\u0119pny. Spr\u00f3buj ponownie p\u00f3\u017aniej."
   }
 }

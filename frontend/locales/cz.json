@@ -181,7 +181,8 @@
     "profile": "Profil",
     "users": "Uživatelé",
     "tracking": "Data",
-    "orders": "Objednávky"
+    "orders": "Objednávky",
+    "assistant": "AI asistent"
   },
   "send": "Odeslat",
   "dark": "Tmavý mód",
@@ -285,5 +286,12 @@
     "price": "Cena",
     "success": "Vaše objednávka byla úspěšně dokončená",
     "created": "Datum"
+  },
+  "assistant": {
+    "title": "AI asistent",
+    "subtitle": "Zeptejte se na své obchody, objednávky, produkty a predikce",
+    "thinking": "Přemýšlím...",
+    "placeholder": "Jak se daří mým obchodům?",
+    "error": "Asistent teď není dostupný. Zkuste to později."
   }
 }

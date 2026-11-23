@@ -2,17 +2,13 @@
 package main
 
 import (
-	"io/ioutil"
 	"log"
-	"main/bot/adapters/storage"
 	_ "main/docs"
 	endpoints "main/endpoints"
-	structs "main/structs/bot"
 	"main/utils"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 
 	model "github.com/ajandera/sp_model"
 	"github.com/wagslane/go-rabbitmq"
@@ -62,26 +58,6 @@ func main() {
 
 	if err != nil {
 		log.Println(err.Error())
-	}
-
-	var storageStruct []structs.StorageForAI
-
-	// define storage for generative AI chatbot
-	chatBotData, _ := filepath.Abs("./")
-	files, err := ioutil.ReadDir(chatBotData + "/data/")
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	for _, file := range files {
-		if strings.Contains(file.Name(), ".gob") {
-			store, err := storage.NewSeparatedMemoryStorage(chatBotData + "/data/" + file.Name())
-			if err != nil {
-				log.Println(err)
-			}
-			name := strings.Replace(file.Name(), ".gob", "", 1)
-			storageStruct = append(storageStruct, structs.StorageForAI{Name: name, Storage: store})
-		}
 	}
 
 	r := mux.NewRouter()
@@ -240,20 +216,12 @@ func main() {
 		endpoints.GetOrdersForProduct(w, r, repository)
 	}).Methods(http.MethodGet, http.MethodOptions)
 
-	// ask a bot
+	// AI assistant (Ollama + MCP tools)
 	api.HandleFunc("/ask", func(w http.ResponseWriter, r *http.Request) {
-		endpoints.ProceedAsk(w, r, storageStruct)
+		endpoints.ProceedAsk(w, r, repository, influx)
 	}).Methods(http.MethodPost, http.MethodOptions)
-
-	// train a bot
-	api.HandleFunc("/train/{corpora}", func(w http.ResponseWriter, r *http.Request) {
-		endpoints.ProceedTrain(w, r)
-	}).Methods(http.MethodPost, http.MethodOptions)
-
-	// parse a feed
-	api.HandleFunc("/feed/{corpora}", func(w http.ResponseWriter, r *http.Request) {
-		endpoints.ProceedFeed(w, r)
-	}).Methods(http.MethodPost, http.MethodOptions)
+	// MCP server for external MCP clients
+	api.Handle("/mcp", endpoints.MCP(repository, influx))
 
 	// visitors endpoint
 	api.HandleFunc("/visitors", func(w http.ResponseWriter, r *http.Request) {
