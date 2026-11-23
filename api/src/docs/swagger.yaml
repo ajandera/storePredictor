@@ -1,16 +1,100 @@
-basePath: /
+basePath: /v1/
 definitions:
+  endpoints.Order:
+    properties:
+      code:
+        type: string
+      currency:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/rdbsClientData.Item'
+        type: array
+      orderId:
+        type: string
+      tag:
+        type: string
+      totalPrice:
+        format: float64
+        type: number
+      url:
+        type: string
+    type: object
+  endpoints.Question:
+    properties:
+      text:
+        type: string
+    type: object
+  endpoints.Reports:
+    properties:
+      report:
+        type: string
+      success:
+        type: boolean
+    type: object
+  endpoints.Visitor:
+    properties:
+      code:
+        type: string
+      header:
+        type: string
+      ip:
+        type: string
+      productCode:
+        type: string
+      productName:
+        type: string
+      tag:
+        type: string
+      url:
+        type: string
+    type: object
+  endpoints.VisitorOffline:
+    properties:
+      code:
+        type: string
+      info:
+        type: string
+      unit:
+        type: string
+    type: object
+  gorm.DeletedAt:
+    properties:
+      time:
+        type: string
+      valid:
+        description: Valid is true if Time is not NULL
+        type: boolean
+    type: object
+  invoices.Invoices:
+    properties:
+      amount:
+        type: string
+      currency:
+        type: string
+      dueDate:
+        type: string
+      id:
+        type: string
+      storeRefer:
+        type: string
+    type: object
   model.OpenData:
     properties:
       customerSatisfaction:
+        format: float64
         type: number
       maximalProductPrice:
+        format: float64
         type: number
       minimalProductPrice:
+        format: float64
         type: number
       perceivedValue:
+        format: float64
         type: number
       storePower:
+        format: float64
         type: number
       storeRefer:
         type: string
@@ -38,6 +122,177 @@ definitions:
       vatNumber:
         type: string
       zip:
+        type: string
+    type: object
+  rdbsClientData.Item:
+    properties:
+      productCode:
+        type: string
+      productName:
+        type: string
+      quantity:
+        format: int32
+        type: integer
+      tag:
+        type: string
+      unitPrice:
+        format: float64
+        type: number
+    type: object
+  rdbsClientData.Product:
+    properties:
+      name:
+        type: string
+      productCode:
+        type: string
+      quantity:
+        format: int32
+        type: integer
+      storeId:
+        type: string
+    type: object
+  rdbsClientData.ProductToStore:
+    properties:
+      dateToNeed:
+        type: string
+      dateToOrder:
+        type: string
+      id:
+        type: string
+      productCode:
+        type: string
+      quantity:
+        format: int32
+        type: integer
+      storeId:
+        type: string
+    type: object
+  rdbsClientData.TopSellProduct:
+    properties:
+      avg:
+        format: float64
+        type: number
+      count:
+        type: integer
+      name:
+        type: string
+      productCode:
+        type: string
+      quantity:
+        type: integer
+    type: object
+  rdbsClientInfo.Accounts:
+    properties:
+      city:
+        type: string
+      companyNumber:
+        type: string
+      countryCode:
+        type: string
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      newsletter:
+        type: boolean
+      newsletterConfirmation:
+        type: string
+      parent:
+        type: string
+      password:
+        type: string
+      restoreToken:
+        type: string
+      role:
+        type: string
+      street:
+        type: string
+      updatedAt:
+        type: string
+      validTokenTo:
+        type: string
+      vatNumber:
+        type: string
+      zip:
+        type: string
+    type: object
+  rdbsClientInfo.Invoices:
+    properties:
+      amount:
+        format: float64
+        type: number
+      createdAt:
+        type: string
+      currency:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      dueDate:
+        type: string
+      id:
+        type: string
+      store:
+        $ref: '#/definitions/rdbsClientInfo.Stores'
+      storeRefer:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  rdbsClientInfo.Stores:
+    properties:
+      account:
+        $ref: '#/definitions/rdbsClientInfo.Accounts'
+      accountRefer:
+        type: string
+      actualCustomerSatisfaction:
+        format: float64
+        type: number
+      actualStorePower:
+        format: float64
+        type: number
+      code:
+        type: string
+      countryCode:
+        type: string
+      createdAt:
+        type: string
+      deletedAt:
+        $ref: '#/definitions/gorm.DeletedAt'
+      id:
+        type: string
+      lastPrediction:
+        type: string
+      maximalProductPrice:
+        format: float64
+        type: number
+      minimalProductPrice:
+        format: float64
+        type: number
+      offline:
+        type: boolean
+      perceivedValue:
+        format: float64
+        type: number
+      productSell:
+        type: integer
+      shoptetAccessToken:
+        type: string
+      shoptetId:
+        type: string
+      updatedAt:
+        type: string
+      url:
+        type: string
+      window:
+        format: int32
+        type: integer
+      xmlFeed:
         type: string
     type: object
   structs.Account:
@@ -75,24 +330,17 @@ definitions:
       zip:
         type: string
     type: object
-  structs.Plans:
+  structs.Product:
     properties:
-      enabled:
-        type: boolean
-      free:
-        type: boolean
-      id:
-        type: string
       name:
         type: string
-      oneTime:
-        type: boolean
-      period:
+      productCode:
+        type: string
+      quantity:
+        format: int32
         type: integer
-      price:
-        type: number
-      products:
-        type: integer
+      storeId:
+        type: string
     type: object
   structs.Pw:
     properties:
@@ -102,25 +350,37 @@ definitions:
   structs.StoreWeights:
     properties:
       a:
+        format: float64
         type: number
       b:
+        format: float64
         type: number
       beta:
+        format: float64
         type: number
       c:
+        format: float64
         type: number
       d:
+        format: float64
         type: number
       delta:
+        format: float64
         type: number
       e:
+        format: float64
         type: number
       gama:
+        format: float64
         type: number
+      longShift:
+        type: integer
       name:
         type: string
       probabilityWeights:
         type: string
+      shift:
+        type: integer
       storeRefer:
         type: string
     type: object
@@ -129,26 +389,63 @@ definitions:
       accountRefer:
         type: string
       actualCustomerSatisfaction:
+        format: float64
         type: number
       actualStorePower:
+        format: float64
         type: number
       code:
         type: string
       countryCode:
+        type: string
+      feed:
         type: string
       id:
         type: string
       lastPrediction:
         type: string
       maximalProductPrice:
+        format: float64
         type: number
       minimalProductPrice:
+        format: float64
         type: number
       perceivedValue:
+        format: float64
         type: number
       productSell:
         type: integer
       url:
+        type: string
+      window:
+        format: int32
+        type: integer
+    type: object
+  suppliers.Suppliers:
+    properties:
+      city:
+        type: string
+      country:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      person:
+        type: string
+      phone:
+        type: string
+      storeRefer:
+        type: string
+      street:
+        type: string
+      subject:
+        type: string
+      template:
+        type: string
+      zip:
         type: string
     type: object
   utils.Res:
@@ -158,23 +455,60 @@ definitions:
       success:
         type: boolean
     type: object
-host: localhost:9996
+  utils.ResAsk:
+    properties:
+      answer:
+        type: string
+      success:
+        type: boolean
+    type: object
+  utils.ResPrediction:
+    properties:
+      prediction: {}
+      success:
+        type: boolean
+    type: object
+  utils.ResReport:
+    properties:
+      report:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:9999
 info:
   contact:
     email: ales@storepredictor.com
     name: Ales Jandera
     url: http://storepredictor.com
-  description: Private REST API to for user interface application
+  description: Store REST API to track visitorrs and orders
   license:
     name: Commercial
-  title: storePredictor private REST API
+  title: storePredictor shop REST API
   version: "1.0"
 paths:
+  /account/child/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get children account for parent
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/structs.Account'
+      summary: Endpoint to get children account for parent
+      tags:
+      - Account
   /account/email/{email}:
     get:
       consumes:
       - application/json
-      description: Endpoint to get account by email
+      description: |-
+        Endpoint to get account by email. Public endpoint, it returns only the account id
+        (zero UUID when email is not registered), never the account data.
       produces:
       - application/json
       responses:
@@ -289,6 +623,20 @@ paths:
       summary: Endpoint to delete account
       tags:
       - Account
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get account
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/structs.Account'
+      summary: Endpoint to get account
+      tags:
+      - Account
   /accounts/{lang}:
     post:
       consumes:
@@ -311,51 +659,41 @@ paths:
       summary: Endpoint to store StoreWeights data
       tags:
       - StoreWeights
-  /admin/orders/{from}/{to}/{storeId}:
-    get:
-      consumes:
-      - application/json
-      description: Endpoint to get orders for prediction
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/utils.Res'
-      summary: Endpoint to get orders for prediction
-      tags:
-      - Visitors
-  /admin/visitors/{from}/{to}/{storeId}:
-    get:
-      consumes:
-      - application/json
-      description: Endpoint to get visitors for prediction
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/utils.Res'
-      summary: Endpoint to get visitors for prediction
-      tags:
-      - Visitors
-  /facebook:
+  /ask:
     post:
       consumes:
       - application/json
-      description: Endpoint to send logged user account
+      description: Endpoint to ask the AI assistant about your stores, answered by
+        Ollama using MCP tools
+      parameters:
+      - description: Question for the assistant
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.Question'
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/structs.Account'
-      summary: Endpoint to send logged user account
+            $ref: '#/definitions/utils.ResAsk'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.Res'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.Res'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to ask the AI assistant about your stores
       tags:
-      - Account
+      - Ask
   /forgot/{accountId}/{lang}:
     get:
       consumes:
@@ -386,6 +724,141 @@ paths:
       summary: Endpoint to check function
       tags:
       - Healthcheck
+  /invoice:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store Invoices data
+      parameters:
+      - description: Invoices object to store in database
+        in: body
+        name: inv.Invoices
+        required: true
+        schema:
+          $ref: '#/definitions/invoices.Invoices'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store Invoices data
+      tags:
+      - Invoices
+    put:
+      consumes:
+      - application/json
+      description: Endpoint to update Invoices data
+      parameters:
+      - description: Invoices object to update in database
+        in: body
+        name: inv.Invoices
+        required: true
+        schema:
+          $ref: '#/definitions/invoices.Invoices'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to update Invoices data
+      tags:
+      - Invoices
+  /invoice/{invoiceId}:
+    delete:
+      consumes:
+      - application/json
+      description: Endpoint to delete Invoice
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to delete Invoice
+      tags:
+      - Invoices
+  /invoice/{storeId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to send logged user account
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/invoices.Invoices'
+            type: array
+      summary: Endpoint to send logged user account
+      tags:
+      - Invoices
+  /invoice/import:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store Invoices data
+      parameters:
+      - description: Invoices object to store in database
+        in: body
+        name: rdbsClientInfo.Invoices
+        required: true
+        schema:
+          $ref: '#/definitions/rdbsClientInfo.Invoices'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store Invoices data
+      tags:
+      - Import
+  /invoice/query/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to send logged user Invoice
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/invoices.Invoices'
+            type: array
+      summary: Endpoint to send logged user Invoice
+      tags:
+      - Invoices
+  /mcp:
+    post:
+      consumes:
+      - application/json
+      description: 'Model Context Protocol endpoint exposing read-only store tools:
+        list_stores, get_store_stats, top_products, recent_orders, predicted_orders,
+        predicted_visitors'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: JSON-RPC response
+          schema:
+            type: string
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: MCP server (streamable HTTP, JSON-RPC)
+      tags:
+      - Ask
   /open-data:
     post:
       consumes:
@@ -447,6 +920,28 @@ paths:
       summary: Endpoint to store Order data
       tags:
       - Order
+  /orders:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store orders data for tracking
+      parameters:
+      - description: Order object to store in database
+        in: body
+        name: Order
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.Order'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store orders data for tracking
+      tags:
+      - Orders
   /orders/{storeId}/{limit}/{offset}:
     get:
       consumes:
@@ -491,97 +986,6 @@ paths:
       summary: Endpoint to get Orders for each product by code
       tags:
       - Order
-  /plans:
-    get:
-      consumes:
-      - application/json
-      description: Endpoint to return plans
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/structs.Plans'
-            type: array
-      summary: Endpoint to return plans
-      tags:
-      - Plans
-    post:
-      consumes:
-      - application/json
-      description: Endpoint to store Plans data
-      parameters:
-      - description: Plans object to store in database
-        in: body
-        name: pl.Plans
-        required: true
-        schema:
-          $ref: '#/definitions/structs.Plans'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/utils.Res'
-      summary: Endpoint to store Plans data
-      tags:
-      - Plans
-    put:
-      consumes:
-      - application/json
-      description: Endpoint to update Plans data
-      parameters:
-      - description: Plans object to update in database
-        in: body
-        name: pl.Plans
-        required: true
-        schema:
-          $ref: '#/definitions/structs.Plans'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/utils.Res'
-      summary: Endpoint to update Plans data
-      tags:
-      - Plans
-  /plans/{planId}:
-    delete:
-      consumes:
-      - application/json
-      description: Endpoint to delete Plans
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/utils.Res'
-      summary: Endpoint to delete Plans
-      tags:
-      - Plans
-  /plans/paid:
-    get:
-      consumes:
-      - application/json
-      description: Endpoint to return paid plans
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            items:
-              $ref: '#/definitions/structs.Plans'
-            type: array
-      summary: Endpoint to return paid plans
-      tags:
-      - Plans
   /prediction/manual/{storeId}/{date}:
     post:
       consumes:
@@ -626,6 +1030,207 @@ paths:
       summary: Endpoint to store Order for one time prediction data
       tags:
       - Order
+  /prediction/orders/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get predicted orders
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get predicted orders
+      tags:
+      - Prediction
+  /prediction/products/{productCode}/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get predicted products
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get predicted products
+      tags:
+      - Prediction
+  /prediction/query/orders/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get predicted orders raw data
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get predicted orders raw data
+      tags:
+      - Prediction
+  /prediction/query/products/{productCode}/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get product prediction raw data
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to to get product prediction raw data
+      tags:
+      - Prediction
+  /prediction/query/visitors/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get predicted visitors raw data
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get predicted visitors raw data
+      tags:
+      - Prediction
+  /prediction/visitors/{storeId}/{from}/{to}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get predicted visitors
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get predicted visitors
+      tags:
+      - Prediction
+  /products/{storeId}/{limit}/{offset}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to return sell products
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/rdbsClientData.TopSellProduct'
+            type: array
+      summary: Endpoint to return sell products
+      tags:
+      - Products
+  /products/needs/{storeId}/{limit}/{offset}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to return products to be ordered
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/rdbsClientData.ProductToStore'
+            type: array
+      summary: Endpoint to return products to be ordered
+      tags:
+      - Products
+  /products/needs/{storeId}/{productCode}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to return products to be ordered by product code
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/rdbsClientData.ProductToStore'
+            type: array
+      summary: Endpoint to return products to be orderred by product code
+      tags:
+      - Products
+  /reports/excel/{storeId}/{date}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint generate excel report
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResReport'
+      summary: Endpoint to generate excel report
+      tags:
+      - Reports
+  /reports/excelfull/{storeId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint generate full excel report
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/endpoints.Reports'
+      summary: Endpoint to generate full excel report
+      tags:
+      - Reports
+  /reports/pdf/{storeId}/{date}/{lang}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to generate pdf report
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResReport'
+      summary: Endpoint to generate pdf report
+      tags:
+      - Reports
+  /reports/share/{storeId}/{date}/{lang}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to share reports
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to share reposrt
+      tags:
+      - Reports
   /restore/{token}:
     put:
       consumes:
@@ -648,6 +1253,43 @@ paths:
       summary: Endpoint to update password
       tags:
       - Password
+  /shopify-orders:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store shopify orders data for tracking
+      parameters:
+      - description: Order object to store in database
+        in: body
+        name: Order
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.Order'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store shopify orders data for tracking
+      tags:
+      - Orders
+  /stats/{storeId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get stats
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.ResPrediction'
+      summary: Endpoint to get stats
+      tags:
+      - Prediction
   /store-weights:
     put:
       consumes:
@@ -778,6 +1420,133 @@ paths:
       summary: Endpoint to delete Stores
       tags:
       - Stores
+  /supplier:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store Supplier data
+      parameters:
+      - description: Supplier object to store in database
+        in: body
+        name: sp.Suppliers
+        required: true
+        schema:
+          $ref: '#/definitions/suppliers.Suppliers'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store Supplier data
+      tags:
+      - Suppliers
+    put:
+      consumes:
+      - application/json
+      description: Endpoint to update Supplier data
+      parameters:
+      - description: Supplier object to update in database
+        in: body
+        name: sp.Suppliers
+        required: true
+        schema:
+          $ref: '#/definitions/suppliers.Suppliers'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to update Supplier data
+      tags:
+      - Suppliers
+  /supplier/{storeId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to send logged user account
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/suppliers.Suppliers'
+            type: array
+      summary: Endpoint to send logged user account
+      tags:
+      - Suppliers
+  /supplier/{supplierId}:
+    delete:
+      consumes:
+      - application/json
+      description: Endpoint to delete Supplier
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to delete Supplier
+      tags:
+      - Suppliers
+  /supplier/detail/{supplierId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to get supplier detail
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/suppliers.Suppliers'
+      summary: Endpoint to get supplier detail
+      tags:
+      - Suppliers
+  /supplier/order:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to send supplier order
+      parameters:
+      - description: Supplier object to store in database
+        in: body
+        name: sp.Suppliers
+        required: true
+        schema:
+          $ref: '#/definitions/suppliers.Suppliers'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store send supplier order
+      tags:
+      - Suppliers
+  /token:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to generate unique token for tracking
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: Endpoint to generate unique token for tracking
+      tags:
+      - Token
   /upgrade/{accountId}:
     post:
       consumes:
@@ -800,4 +1569,147 @@ paths:
       summary: Endpoint to store Order data
       tags:
       - Order
+  /visitors:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store visitors data for tracking
+      parameters:
+      - description: Visitor object to store in database
+        in: body
+        name: Visitor
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.Visitor'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store visitors data for tracking
+      tags:
+      - Visitors
+  /visitors-offline:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store visitors data for tracking
+      parameters:
+      - description: VisitorOffline object to store in database
+        in: body
+        name: VisitorOffline
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.VisitorOffline'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store visitors data for tracking
+      tags:
+      - Visitors Offline
+  /warehouse/import/{storeId}:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store Product data
+      parameters:
+      - description: Product object to store in database
+        in: body
+        name: rdbsClientData.Product
+        required: true
+        schema:
+          $ref: '#/definitions/rdbsClientData.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store Product data
+      tags:
+      - Import
+  /warehouse/product:
+    post:
+      consumes:
+      - application/json
+      description: Endpoint to store product data
+      parameters:
+      - description: Product object to store in database
+        in: body
+        name: pr.Product
+        required: true
+        schema:
+          $ref: '#/definitions/structs.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to store product data
+      tags:
+      - Products
+    put:
+      consumes:
+      - application/json
+      description: Endpoint to update product data
+      parameters:
+      - description: Peoduct object to update in database
+        in: body
+        name: pr.Product
+        required: true
+        schema:
+          $ref: '#/definitions/structs.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.Res'
+      summary: Endpoint to update product data
+      tags:
+      - Products
+  /warehouse/product/{code}/{storeId}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to return products stock by product code
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/structs.Product'
+            type: array
+      summary: Endpoint to return products stock by product code
+      tags:
+      - Products
+  /warehouse/products/{storeId}/{limit}/{offset}:
+    get:
+      consumes:
+      - application/json
+      description: Endpoint to return products stock
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/structs.Product'
+            type: array
+      summary: Endpoint to return products stock
+      tags:
+      - Products
 swagger: "2.0"

@@ -16,7 +16,7 @@ require (
 	github.com/streadway/amqp v1.0.0
 	github.com/stretchr/testify v1.8.4
 	github.com/swaggo/http-swagger v1.3.4
-	github.com/swaggo/swag v1.8.12
+	github.com/swaggo/swag v1.16.4
 	github.com/wagslane/go-rabbitmq v0.12.3
 	github.com/xuri/excelize/v2 v2.8.1
 	gorm.io/gorm v1.24.7-0.20230306060331-85eaf9eeda11
