@@ -5,6 +5,7 @@ import (
 	"main/repo"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	model "github.com/ajandera/sp_model"
@@ -61,5 +62,29 @@ func TestMCPRequiresToken(t *testing.T) {
 	h := endpoints.MCP(newFakeRepo(), model.Influx{})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/mcp", nil))
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+}
+
+func TestMCPInitializeWithToken(t *testing.T) {
+	t.Setenv("JWT_SECRET", testSecret)
+	h := endpoints.MCP(newFakeRepo(), model.Influx{})
+	body := `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`
+	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+accessToken(t, newV4()))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json, text/event-stream")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"protocolVersion"`)
+}
+
+func TestMCPRejectsInvalidToken(t *testing.T) {
+	t.Setenv("JWT_SECRET", testSecret)
+	h := endpoints.MCP(newFakeRepo(), model.Influx{})
+	req := httptest.NewRequest(http.MethodPost, "/mcp", nil)
+	req.Header.Set("Authorization", "Bearer garbage")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
