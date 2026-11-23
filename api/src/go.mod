@@ -6,7 +6,7 @@ toolchain go1.27.3
 
 require (
 	github.com/SebastiaanKlippert/go-wkhtmltopdf v1.9.2
-	github.com/ajandera/sp_model v0.0.0-20240414194514-7b4d73a231c4
+	github.com/ajandera/sp_model v0.0.0-20261123112444-c14b90f85b30
 	github.com/bitly/go-simplejson v0.5.0
 	github.com/golang-jwt/jwt/v4 v4.5.0
 	github.com/google/uuid v1.3.1

@@ -5,6 +5,7 @@ go 1.27.0
 toolchain go1.27.3
 
 require (
+	github.com/ajandera/sp_model v0.0.0-20261123112444-c14b90f85b30
 	github.com/bitly/go-simplejson v0.5.0
 	github.com/streadway/amqp v1.0.0
 	github.com/wagslane/go-rabbitmq v0.12.3
@@ -12,11 +13,6 @@ require (
 
 require (
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
-	github.com/oapi-codegen/runtime v1.0.0 // indirect
-)
-
-require (
-	github.com/ajandera/sp_model v0.0.0-20240414194514-7b4d73a231c4
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
 	github.com/google/uuid v1.3.1 // indirect
 	github.com/influxdata/influxdb-client-go/v2 v2.13.0 // indirect
@@ -31,6 +27,7 @@ require (
 	github.com/jackc/pgx/v4 v4.17.2 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.4 // indirect
+	github.com/oapi-codegen/runtime v1.0.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/rabbitmq/amqp091-go v1.7.0 // indirect
 	golang.org/x/crypto v0.14.0 // indirect
