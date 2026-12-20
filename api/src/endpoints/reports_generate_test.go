@@ -43,7 +43,9 @@ func reportRepo(storeUrl string) *fakeRepo {
 func TestGenerateExcel(t *testing.T) {
 	dir := inTempDir(t)
 	filename := endpoints.GenerateExcel(newV4(), "2026-01-01T00:00:00Z", reportRepo("shop.example"))
-	assert.Equal(t, "shop.example_report_"+time.Now().Format("2006-01-02")+".xlsx", filename)
+	// report names are random so they cannot be guessed by other tenants
+	assert.Regexp(t, `^[a-f0-9]{32}\.xlsx$`, filename)
+	assert.NotEqual(t, filename, endpoints.GenerateExcel(newV4(), "2026-01-01T00:00:00Z", reportRepo("shop.example")))
 
 	file, err := excelize.OpenFile(filepath.Join(dir, "temp", filename))
 	require.NoError(t, err)

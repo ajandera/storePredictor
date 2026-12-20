@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
+	"time"
 
 	model "github.com/ajandera/sp_model"
 	"github.com/bitly/go-simplejson"
@@ -39,8 +41,11 @@ func GetPredictedVisitors(w http.ResponseWriter, r *http.Request, m repo.Reposit
 
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
-	from := vars["from"]
-	to := vars["to"]
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		// load data from influx
@@ -87,8 +92,15 @@ func GetPredictedVisitorsQuery(w http.ResponseWriter, r *http.Request, m repo.Re
 
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
-	from := vars["from"]
-	to := vars["to"]
+	// month offsets are used for Influx, dates for the visitors view in the database
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange && isDate(vars["from"]) && isDate(vars["to"]) {
+		from, to, validRange = vars["from"], vars["to"], true
+	}
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		response := simplejson.New()
@@ -142,8 +154,11 @@ func GetPredictedOrders(w http.ResponseWriter, r *http.Request, m repo.Repositor
 
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
-	from := vars["from"]
-	to := vars["to"]
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		// load data from influx
@@ -190,8 +205,11 @@ func GetPredictedOrdersQuery(w http.ResponseWriter, r *http.Request, m repo.Repo
 
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
-	from := vars["from"]
-	to := vars["to"]
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		// load data from influx
@@ -266,14 +284,17 @@ func GetPredictedProducts(w http.ResponseWriter, r *http.Request, m repo.Reposit
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
 	productCode := vars["productCode"]
-	from := vars["from"]
-	to := vars["to"]
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		// load data from influx
 		query := `from(bucket:"` + storeId + `") 
 				|> range(start:-` + from + `mo, stop:` + to + `mo)  
-				|> filter(fn: (r) => (r._measurement == "` + productCode + `" and (r._field == "value")))`
+				|> filter(fn: (r) => (r._measurement == ` + fluxString(productCode) + ` and (r._field == "value")))`
 		data, errInf := i.GetInfluxData(query, os.Getenv("INFLUX_ORGANIZATION"))
 		if errInf != nil {
 			log.Print(errInf.Error())
@@ -315,14 +336,17 @@ func GetPredictedProductsQuery(w http.ResponseWriter, r *http.Request, m repo.Re
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
 	productCode := vars["productCode"]
-	from := vars["from"]
-	to := vars["to"]
+	from, to, validRange := fluxRange(vars["from"], vars["to"])
+	if !validRange {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Invalid range")
+		return
+	}
 
 	if isAuthorized(w, r, m, storeId) == true {
 		// load data from influx
 		query := `from(bucket:"` + storeId + `") 
 				|> range(start:-` + from + `mo, stop:` + to + `mo)  
-				|> filter(fn: (r) => (r._measurement == "` + productCode + `" and (r._field == "value")))`
+				|> filter(fn: (r) => (r._measurement == ` + fluxString(productCode) + ` and (r._field == "value")))`
 		data, errInf := i.GetInfluxQuery(query, os.Getenv("INFLUX_ORGANIZATION"))
 		if errInf != nil {
 			log.Print(errInf.Error())
@@ -423,7 +447,11 @@ func GetPredictionR2(storeId string, m repo.Repository, i model.Influx) float64 
 	var influxResponse []InfluxResponse
 	// load data from influx
 	query := `from(bucket:"` + storeId + `") |> range(start:-` + from + `mo, stop:` + to + `mo)  |> filter(fn: (r) => (r._measurement == "order" and r._field == "value"))`
-	data, _ := i.GetInfluxQuery(query, os.Getenv("INFLUX_ORGANIZATION"))
+	data, err := i.GetInfluxQuery(query, os.Getenv("INFLUX_ORGANIZATION"))
+	if err != nil || data == nil {
+		log.Println("r2 query:", err)
+		return 0
+	}
 	// Iterate over query response
 	var sumForAvg float64 = 0.0
 	var counter float64 = 0.0
@@ -467,4 +495,32 @@ func GetPredictionR2(storeId string, m repo.Repository, i model.Influx) float64 
 	// calculate r2
 	result = 1 - (sum / sumAvg)
 	return result
+}
+
+// maxRangeMonths limits how far back/forward prediction queries may reach.
+const maxRangeMonths = 120
+
+// fluxRange validates month offsets from the URL and returns them normalized,
+// so only plain integers are ever placed into Flux queries.
+func fluxRange(from string, to string) (string, string, bool) {
+	f, errF := strconv.Atoi(from)
+	t, errT := strconv.Atoi(to)
+	if errF != nil || errT != nil || f < 0 || t < 0 || f > maxRangeMonths || t > maxRangeMonths {
+		return "", "", false
+	}
+	return strconv.Itoa(f), strconv.Itoa(t), true
+}
+
+// fluxString returns value as a quoted Flux string literal with special characters escaped.
+func fluxString(value string) string {
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, `$`, `\$`, "\n", `\n`, "\r", `\r`, "\t", `\t`).Replace(value) + `"`
+}
+
+// isDate reports whether value is a date (YYYY-MM-DD) or an RFC3339 timestamp.
+func isDate(value string) bool {
+	if _, err := time.Parse("2006-01-02", value); err == nil {
+		return true
+	}
+	_, err := time.Parse(time.RFC3339, value)
+	return err == nil
 }

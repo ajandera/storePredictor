@@ -2,12 +2,10 @@ package endpoints
 
 import (
 	"fmt"
-	"io"
 	"log"
 	"main/repo"
 	"main/utils"
 	"net/http"
-	"os"
 	"strconv"
 	"time"
 
@@ -36,37 +34,11 @@ func ImportWarehouse(w http.ResponseWriter, r *http.Request, m repo.Repository) 
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
 	if isAuthorized(w, r, m, storeId) == true {
-		file, handle, err := r.FormFile("importFile")
-
-		if err != nil {
-			log.Println("From file: " + err.Error())
-			http.Error(w, "Import file is missing.", http.StatusBadRequest)
+		f, ok := openUploadedSpreadsheet(w, r)
+		if !ok {
 			return
 		}
-
-		defer file.Close()
-
-		// Create file
-		dst, err := os.Create(handle.Filename)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		// Copy the uploaded file to the created file on the filesystem
-		if _, err := io.Copy(dst, file); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		f, err := excelize.OpenFile(handle.Filename)
-
-		if err != nil {
-			log.Print(err.Error())
-			http.Error(w, "Import file is not a valid spreadsheet.", http.StatusBadRequest)
-			return
-		}
+		defer f.Close()
 
 		// Get all the rows in the Sheet1.
 		rows, err := f.GetRows("Sheet1")
@@ -125,37 +97,11 @@ func ImportInvoices(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 	vars := mux.Vars(r)
 	storeId := vars["storeId"]
 	if isAuthorized(w, r, m, storeId) == true {
-		file, handle, err := r.FormFile("importFile")
-
-		if err != nil {
-			log.Println("From file: " + err.Error())
-			http.Error(w, "Import file is missing.", http.StatusBadRequest)
+		f, ok := openUploadedSpreadsheet(w, r)
+		if !ok {
 			return
 		}
-
-		defer file.Close()
-
-		// Create file
-		dst, err := os.Create(handle.Filename)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		// Copy the uploaded file to the created file on the filesystem
-		if _, err := io.Copy(dst, file); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		f, err := excelize.OpenFile(handle.Filename)
-
-		if err != nil {
-			log.Print(err.Error())
-			http.Error(w, "Import file is not a valid spreadsheet.", http.StatusBadRequest)
-			return
-		}
+		defer f.Close()
 
 		// Get all the rows in the Sheet1.
 		rows, err := f.GetRows("Sheet1")
@@ -187,4 +133,29 @@ func ImportInvoices(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 		w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	}
+}
+
+// maxImportSize is the largest accepted import spreadsheet.
+const maxImportSize = 10 << 20 // 10 MB
+
+// openUploadedSpreadsheet parses the uploaded "importFile" spreadsheet directly from the
+// request. Nothing is written to disk, so the client controlled file name is never used.
+// On failure it writes the error response and returns false.
+func openUploadedSpreadsheet(w http.ResponseWriter, r *http.Request) (*excelize.File, bool) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxImportSize)
+	file, _, err := r.FormFile("importFile")
+	if err != nil {
+		log.Println("From file: " + err.Error())
+		http.Error(w, "Import file is missing or too large.", http.StatusBadRequest)
+		return nil, false
+	}
+	defer file.Close()
+
+	f, err := excelize.OpenReader(file)
+	if err != nil {
+		log.Print(err.Error())
+		http.Error(w, "Import file is not a valid spreadsheet.", http.StatusBadRequest)
+		return nil, false
+	}
+	return f, true
 }

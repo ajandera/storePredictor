@@ -25,7 +25,7 @@ import (
 // @Success 200 {object} string "OK"
 // @Router /token  [get]
 func Token(w http.ResponseWriter, r *http.Request) {
-	utils.SetupCORS(&w, r)
+	utils.SetupPublicCORS(&w, r)
 	if (*r).Method == "OPTIONS" {
 		return
 	}

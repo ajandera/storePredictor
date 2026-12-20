@@ -13,6 +13,7 @@ import (
 	a "main/structs/account"
 	"math/big"
 	"net/http"
+	"net/mail"
 	"net/smtp"
 	"os"
 	"regexp"
@@ -208,10 +209,63 @@ func StringWithCharset(length int, charset string) string {
 	return string(b)
 }
 
+const corsMethods = "POST, GET, OPTIONS, PUT, DELETE"
+const corsHeaders = "Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization"
+
+// allowedOrigins parses CORS_ALLOWED_ORIGINS (comma separated). An empty value means
+// any origin is allowed, which is only meant for local development.
+func allowedOrigins() []string {
+	var out []string
+	for _, o := range strings.Split(os.Getenv("CORS_ALLOWED_ORIGINS"), ",") {
+		if o = strings.TrimRight(strings.TrimSpace(o), "/"); o != "" {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// SetupCORS sets CORS headers for the dashboard API. Only origins listed in
+// CORS_ALLOWED_ORIGINS may call it from a browser.
 func SetupCORS(w *http.ResponseWriter, req *http.Request) {
+	h := (*w).Header()
+	origins := allowedOrigins()
+	if len(origins) == 0 {
+		h.Set("Access-Control-Allow-Origin", "*")
+	} else {
+		h.Add("Vary", "Origin")
+		origin := strings.TrimRight(req.Header.Get("Origin"), "/")
+		for _, o := range origins {
+			if o == "*" || strings.EqualFold(o, origin) {
+				h.Set("Access-Control-Allow-Origin", req.Header.Get("Origin"))
+				break
+			}
+		}
+	}
+	h.Set("Access-Control-Allow-Methods", corsMethods)
+	h.Set("Access-Control-Allow-Headers", corsHeaders)
+}
+
+// SetupPublicCORS sets CORS headers for public tracking endpoints that are called by the
+// tracking script from any customer store website.
+func SetupPublicCORS(w *http.ResponseWriter, req *http.Request) {
 	(*w).Header().Set("Access-Control-Allow-Origin", "*")
-	(*w).Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS, PUT, DELETE")
-	(*w).Header().Set("Access-Control-Allow-Headers", "Accept, Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization")
+	(*w).Header().Set("Access-Control-Allow-Methods", corsMethods)
+	(*w).Header().Set("Access-Control-Allow-Headers", corsHeaders)
+}
+
+// IsValidEmail returns true for a single plain email address (no display name,
+// no line breaks), so it is safe to use in mail headers and as SMTP recipient.
+func IsValidEmail(email string) bool {
+	if email == "" || len(email) > 254 || strings.ContainsAny(email, "\r\n<>,;") {
+		return false
+	}
+	addr, err := mail.ParseAddress(email)
+	return err == nil && addr.Address == email
+}
+
+// sanitizeHeader removes line breaks so user input cannot inject extra mail headers.
+func sanitizeHeader(value string) string {
+	return strings.Join(strings.Fields(strings.NewReplacer("\r", " ", "\n", " ").Replace(value)), " ")
 }
 
 func GeneratePassword(passwordLength, minSpecialChar, minNum, minUpperCase int) string {
@@ -262,6 +316,11 @@ func SendEmailWithTemplate(email string, subject string, templateName string, to
 	var body bytes.Buffer
 
 	// Setup headers
+	if !IsValidEmail(email) {
+		log.Println("email: invalid recipient, not sent")
+		return
+	}
+	subject = sanitizeHeader(subject)
 	headers := make(map[string]string)
 	headers["From"] = from
 	headers["To"] = email
@@ -308,6 +367,11 @@ func SendEmailWithoutTemplate(email string, subject string, htmlString string) {
 	var body bytes.Buffer
 
 	// Setup headers
+	if !IsValidEmail(email) {
+		log.Println("email: invalid recipient, not sent")
+		return
+	}
+	subject = sanitizeHeader(subject)
 	headers := make(map[string]string)
 	headers["From"] = from
 	headers["To"] = email
@@ -354,7 +418,8 @@ func deliverEmail(recipient string, message []byte) {
 	} else {
 		// TLS config
 		tlsconfig := &tls.Config{
-			InsecureSkipVerify: true,
+			// Certificate verification can be disabled only explicitly (e.g. self-signed test server).
+			InsecureSkipVerify: os.Getenv("SMTP_INSECURE_SKIP_VERIFY") == "true",
 			ServerName:         smtpHost,
 		}
 

@@ -152,7 +152,7 @@ func CreateSupplierOrder(w http.ResponseWriter, r *http.Request, m repo.Reposito
 		return
 	}
 
-	if _, ok := authenticate(w, r); ok {
+	if accountId, ok := authenticate(w, r); ok {
 		// Declare a new Visitor struct.
 		var order sp.Order
 
@@ -162,6 +162,17 @@ func CreateSupplierOrder(w http.ResponseWriter, r *http.Request, m repo.Reposito
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			log.Print(err)
+			return
+		}
+
+		// Orders may only be sent to a supplier registered for one of the caller's stores,
+		// otherwise the endpoint would be an open mail relay.
+		if !utils.IsValidEmail(order.Recipient) || !isTenantSupplierEmail(m, accountId, order.Recipient) {
+			denyAccess(w)
+			return
+		}
+		if !emailLimiter.Allow(accountId) {
+			utils.WriteJSONError(w, http.StatusTooManyRequests, "Too many emails, try again later")
 			return
 		}
 

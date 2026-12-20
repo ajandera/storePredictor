@@ -68,12 +68,25 @@ func TestSupplierCreate(t *testing.T) {
 
 func TestSupplierOrderSendsNothingWithoutSMTP(t *testing.T) {
 	t.Setenv("SMTP_URL", "")
-	f, caller, _, _ := supplierFixture(t)
+	f, caller, storeId, _ := supplierFixture(t)
 	h := endpoints.CreateSupplierOrder
 	assert.Equal(t, http.StatusUnauthorized, call(t, f, h, "/o", http.MethodPost, "/o", "", sp.Order{}).Code)
 	assert.Equal(t, http.StatusBadRequest, call(t, f, h, "/o", http.MethodPost, "/o", caller, "{bad").Code)
-	assert.Equal(t, http.StatusCreated, call(t, f, h, "/o", http.MethodPost, "/o", caller,
-		sp.Order{Recipient: "x@y.z", Subject: "s", Template: "<b>hi</b>"}).Code)
+	f.stores[caller] = []rdbsClientInfo.Stores{{Id: uuid.MustParse(storeId)}}
+	f.OnGetSuppliers = func(s string) []rdbsClientInfo.Suppliers {
+		if s == storeId {
+			return []rdbsClientInfo.Suppliers{{Email: "Supplier@Example.com"}}
+		}
+		return nil
+	}
+	send := func(recipient string) int {
+		return call(t, f, h, "/o", http.MethodPost, "/o", caller,
+			sp.Order{Recipient: recipient, Subject: "s", Template: "<b>hi</b>"}).Code
+	}
+	// only suppliers of the caller's stores may receive orders (no open mail relay)
+	assert.Equal(t, http.StatusForbidden, send("victim@elsewhere.org"))
+	assert.Equal(t, http.StatusForbidden, send("supplier@example.com\r\nBcc: victim@elsewhere.org"))
+	assert.Equal(t, http.StatusCreated, send("supplier@example.com"))
 }
 
 func TestSupplierUpdate(t *testing.T) {

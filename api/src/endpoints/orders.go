@@ -56,7 +56,7 @@ type ShopifyOrderItem struct {
 // @Success 200 {object} utils.Res
 // @Router /orders  [post]
 func Orders(w http.ResponseWriter, r *http.Request, m repo.Repository) {
-	utils.SetupCORS(&w, r)
+	utils.SetupPublicCORS(&w, r)
 	if (*r).Method == "OPTIONS" {
 		return
 	}
@@ -132,7 +132,7 @@ func Orders(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 // @Success 200 {object} utils.Res
 // @Router /shopify-orders  [post]
 func ShopifyOrders(w http.ResponseWriter, r *http.Request, m repo.Repository) {
-	utils.SetupCORS(&w, r)
+	utils.SetupPublicCORS(&w, r)
 	if (*r).Method == "OPTIONS" {
 		return
 	}

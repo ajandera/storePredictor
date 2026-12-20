@@ -57,7 +57,7 @@ type VisitorOffline struct {
 // @Success 200 {object} utils.Res
 // @Router /visitors  [post]
 func Visitors(w http.ResponseWriter, r *http.Request, m repo.Repository) {
-	utils.SetupCORS(&w, r)
+	utils.SetupPublicCORS(&w, r)
 	if (*r).Method == "OPTIONS" {
 		return
 	}
@@ -155,7 +155,7 @@ func Visitors(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 // @Success 200 {object} utils.Res
 // @Router /visitors-offline  [post]
 func VisitorsOffline(w http.ResponseWriter, r *http.Request, m repo.Repository) {
-	utils.SetupCORS(&w, r)
+	utils.SetupPublicCORS(&w, r)
 	if (*r).Method == "OPTIONS" {
 		return
 	}

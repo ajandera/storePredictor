@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	model "github.com/ajandera/sp_model"
 	"github.com/wagslane/go-rabbitmq"
@@ -32,6 +33,20 @@ import (
 // @BasePath /v1/
 // @query.collection.format multi
 func main() {
+	if err := utils.ValidateJWTConfig(); err != nil {
+		log.Fatal("invalid JWT configuration: ", err)
+	}
+	if os.Getenv("CORS_ALLOWED_ORIGINS") == "" {
+		log.Println("WARNING: CORS_ALLOWED_ORIGINS is not set, the API accepts browser requests from any origin")
+	}
+
+	// rate limits for unauthenticated / expensive endpoints (per client IP)
+	loginLimit := utils.NewRateLimiter(10, time.Minute)
+	registerLimit := utils.NewRateLimiter(5, time.Hour)
+	passwordLimit := utils.NewRateLimiter(5, 15*time.Minute)
+	lookupLimit := utils.NewRateLimiter(20, time.Minute)
+	askLimit := utils.NewRateLimiter(20, time.Minute)
+
 	clientsDataDsn := "host=" + os.Getenv("CLIENTS_DATA_HOST") + " user=" + os.Getenv("CLIENTS_DATA_USER") + " password=" + os.Getenv("CLIENTS_DATA_PASSWORD") + " dbname=" + os.Getenv("CLIENTS_DATA_DATABASE") + " port=" + os.Getenv("CLIENTS_DATA_PORT") + " sslmode=disable"
 	clientsInformationDataDsn := "host=" + os.Getenv("CLIENTS_INFORMATION_HOST") + " user=" + os.Getenv("CLIENTS_INFORMATION_USER") + " password=" + os.Getenv("CLIENTS_INFORMATION_PASSWORD") + " dbname=" + os.Getenv("CLIENTS_INFORMATION_DATABASE") + " port=" + os.Getenv("CLIENTS_INFORMATION_PORT") + " sslmode=disable"
 	repository := model.ClientsInit(
@@ -64,9 +79,9 @@ func main() {
 	// router refix
 	api := r.PathPrefix("/v1").Subrouter()
 	// accounts
-	api.HandleFunc("/accounts/{lang}", func(w http.ResponseWriter, r *http.Request) {
+	api.HandleFunc("/accounts/{lang}", utils.RateLimitByIP(registerLimit, func(w http.ResponseWriter, r *http.Request) {
 		endpoints.Accounts(w, r, repository)
-	}).Methods(http.MethodPost, http.MethodOptions)
+	})).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/accounts", func(w http.ResponseWriter, r *http.Request) {
 		endpoints.GetAccounts(w, r, repository)
 	}).Methods(http.MethodGet, http.MethodOptions)
@@ -76,9 +91,9 @@ func main() {
 	api.HandleFunc("/accounts/{accountId}", func(w http.ResponseWriter, r *http.Request) {
 		endpoints.DeleteAccounts(w, r, repository)
 	}).Methods(http.MethodDelete, http.MethodOptions)
-	api.HandleFunc("/account/email/{email}", func(w http.ResponseWriter, r *http.Request) {
+	api.HandleFunc("/account/email/{email}", utils.RateLimitByIP(lookupLimit, func(w http.ResponseWriter, r *http.Request) {
 		endpoints.GetAccountByEmail(w, r, repository)
-	}).Methods(http.MethodGet, http.MethodOptions)
+	})).Methods(http.MethodGet, http.MethodOptions)
 	// accounts
 	api.HandleFunc("/accounts/{accountId}", func(w http.ResponseWriter, r *http.Request) {
 		endpoints.GetAccount(w, r, repository)
@@ -147,9 +162,9 @@ func main() {
 	}).Methods(http.MethodGet, http.MethodOptions)
 
 	// authorization
-	api.HandleFunc("/auth", func(w http.ResponseWriter, r *http.Request) {
+	api.HandleFunc("/auth", utils.RateLimitByIP(loginLimit, func(w http.ResponseWriter, r *http.Request) {
 		utils.Auth(w, r, repository)
-	}).Methods(http.MethodPost, http.MethodOptions)
+	})).Methods(http.MethodPost, http.MethodOptions)
 	api.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		utils.Logout(w, r, repository)
 	}).Methods(http.MethodPost, http.MethodOptions)
@@ -166,12 +181,12 @@ func main() {
 	}).Methods(http.MethodGet, http.MethodOptions)
 
 	// forgot
-	api.HandleFunc("/forgot/{accountId}/{lang}", func(w http.ResponseWriter, r *http.Request) {
+	api.HandleFunc("/forgot/{accountId}/{lang}", utils.RateLimitByIP(passwordLimit, func(w http.ResponseWriter, r *http.Request) {
 		endpoints.SendNewPw(w, r, repository)
-	}).Methods(http.MethodGet, http.MethodOptions)
-	api.HandleFunc("/restore/{token}", func(w http.ResponseWriter, r *http.Request) {
+	})).Methods(http.MethodGet, http.MethodOptions)
+	api.HandleFunc("/restore/{token}", utils.RateLimitByIP(passwordLimit, func(w http.ResponseWriter, r *http.Request) {
 		endpoints.UpdatePassword(w, r, repository)
-	}).Methods(http.MethodPut, http.MethodOptions)
+	})).Methods(http.MethodPut, http.MethodOptions)
 
 	// order
 	api.HandleFunc("/order", func(w http.ResponseWriter, r *http.Request) {
@@ -217,9 +232,9 @@ func main() {
 	}).Methods(http.MethodGet, http.MethodOptions)
 
 	// AI assistant (Ollama + MCP tools)
-	api.HandleFunc("/ask", func(w http.ResponseWriter, r *http.Request) {
+	api.HandleFunc("/ask", utils.RateLimitByIP(askLimit, func(w http.ResponseWriter, r *http.Request) {
 		endpoints.ProceedAsk(w, r, repository, influx)
-	}).Methods(http.MethodPost, http.MethodOptions)
+	})).Methods(http.MethodPost, http.MethodOptions)
 	// MCP server for external MCP clients
 	api.Handle("/mcp", endpoints.MCP(repository, influx))
 
@@ -339,13 +354,22 @@ func main() {
 	s := http.StripPrefix("/public/", http.FileServer(http.Dir(exePath+"/lib/")))
 	r.PathPrefix("/public/").Handler(s)
 
-	s2 := http.StripPrefix("/files/", http.FileServer(http.Dir(exePath+"/temp/")))
-	r.PathPrefix("/files/").Handler(s2)
+	// generated reports: only random, non-expired file names, no directory listing
+	r.HandleFunc("/files/{name}", endpoints.ServeReportFile).Methods(http.MethodGet)
+	endpoints.StartReportCleanup(10 * time.Minute)
 
 	// add swagger
 	if os.Getenv("API_DOC") == "true" {
 		r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
 	}
 
-	log.Fatal(http.ListenAndServe(":8888", r))
+	server := &http.Server{
+		Addr:              ":8888",
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       60 * time.Second,
+		// no WriteTimeout: report generation, the AI assistant and MCP streams can run long
+		IdleTimeout: 2 * time.Minute,
+	}
+	log.Fatal(server.ListenAndServe())
 }

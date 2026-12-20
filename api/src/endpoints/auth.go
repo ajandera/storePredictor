@@ -4,6 +4,7 @@ import (
 	"main/repo"
 	"main/utils"
 	"net/http"
+	"strings"
 
 	"github.com/ajandera/sp_model/rdbsClientInfo"
 )
@@ -99,4 +100,18 @@ func supplierStore(m repo.Repository, supplierId string) string {
 		return ""
 	}
 	return m.GetSupplier(supplierId).StoreRefer
+}
+
+// isTenantSupplierEmail returns true when the email belongs to a supplier of one of the
+// stores of the caller's tenant.
+func isTenantSupplierEmail(m repo.Repository, callerId string, email string) bool {
+	owner := tenantOwner(m.GetAccountById(callerId))
+	for _, store := range m.GetStoresByAccount(owner) {
+		for _, supplier := range m.GetSuppliers(store.Id.String()) {
+			if strings.EqualFold(strings.TrimSpace(supplier.Email), strings.TrimSpace(email)) {
+				return true
+			}
+		}
+	}
+	return false
 }

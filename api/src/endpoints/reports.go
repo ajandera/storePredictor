@@ -70,7 +70,7 @@ func generatePDF(data *ReportData, lang string, filename string) error {
 
 	// use Go's default HTML template generation tools to generate your HTML
 	exePath, _ := filepath.Abs("./")
-	if templ, err = template.ParseFiles(exePath + "/templates/" + lang + "/pdfReport.html"); err != nil {
+	if templ, err = template.ParseFiles(filepath.Join(exePath, "templates", reportLang(lang), "pdfReport.html")); err != nil {
 		log.Print(err.Error())
 		return err
 	}
@@ -112,10 +112,10 @@ func generatePDF(data *ReportData, lang string, filename string) error {
 		return err
 	}
 
-	name := exePath + "/temp/" + filename
-	errWrite := pdfg.WriteFile(name)
-	if errWrite != nil {
-		log.Print(err.Error())
+	name := filepath.Join(reportsDir(), filename)
+	if errWrite := pdfg.WriteFile(name); errWrite != nil {
+		log.Print(errWrite.Error())
+		return errWrite
 	}
 	return nil
 }
@@ -177,7 +177,7 @@ func generatePDFReport(date string, storeId string, lang string, m repo.Reposito
 		}
 	}
 
-	filename := store.Url + "_report_" + date + ".pdf"
+	filename := newReportFilename("pdf")
 	err := generatePDF(&data, lang, filename)
 	if err != nil {
 		log.Print(err.Error())
@@ -224,10 +224,9 @@ func GetExcel(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 
 // GenerateExcel function to generate excel
 func GenerateExcel(storeId string, date string, m repo.Repository) string {
-	now := time.Now()
 	f := excelize.NewFile()
 	store := m.GetStoreById(storeId)
-	filename := store.Url + "_report_" + now.Format("2006-01-02") + ".xlsx"
+	filename := newReportFilename("xlsx")
 
 	f.SetCellValue("Sheet1", "A1", store.Url)
 	f.SetCellValue("Sheet1", "A2", "Created from storepredictor.com")
@@ -237,19 +236,20 @@ func GenerateExcel(storeId string, date string, m repo.Repository) string {
 	f.SetCellValue("Sheet1", "C4", "Date To Order")
 	f.SetCellValue("Sheet1", "D4", "Date To Need")
 	check, _ := time.Parse(time.RFC3339, date)
-	for i, p := range m.GetProductsToStore(storeId, 10000, 0) {
+	row := 5 // row 4 holds the header
+	for _, p := range m.GetProductsToStore(storeId, 10000, 0) {
 		if check.Before(p.DateToNeed) {
-			f.SetCellValue("Sheet1", "A"+strconv.Itoa(i+4), p.ProductCode)
-			f.SetCellValue("Sheet1", "B"+strconv.Itoa(i+4), p.Quantity)
-			f.SetCellValue("Sheet1", "C"+strconv.Itoa(i+4), p.DateToOrder.Format(time.RFC3339))
-			f.SetCellValue("Sheet1", "D"+strconv.Itoa(i+4), p.DateToNeed.Format(time.RFC3339))
+			f.SetCellValue("Sheet1", "A"+strconv.Itoa(row), p.ProductCode)
+			f.SetCellValue("Sheet1", "B"+strconv.Itoa(row), p.Quantity)
+			f.SetCellValue("Sheet1", "C"+strconv.Itoa(row), p.DateToOrder.Format(time.RFC3339))
+			f.SetCellValue("Sheet1", "D"+strconv.Itoa(row), p.DateToNeed.Format(time.RFC3339))
+			row++
 		}
 	}
 
-	exePath, _ := filepath.Abs("./")
-	filePath := exePath + "/temp/" + filename
-	if err := f.SaveAs(filePath); err != nil {
+	if err := f.SaveAs(filepath.Join(reportsDir(), filename)); err != nil {
 		log.Println(err)
+		return ""
 	}
 
 	return filename
@@ -289,14 +289,13 @@ func GetExcelFull(w http.ResponseWriter, r *http.Request, m repo.Repository, i m
 
 // GenerateExcelFull function to generate full excel with predicted data
 func GenerateExcelFull(storeId string, m repo.Repository, i model.Influx) string {
-	now := time.Now()
 	f := excelize.NewFile()
 	index, _ := f.NewSheet("Sheet1")
 	f.SetActiveSheet(index)
 	f.SetSheetName("Sheet1", SheetNameGlobal)
 
 	store := m.GetStoreById(storeId)
-	filename := store.Url + "_report_full_" + now.Format("2006-01-02") + ".xlsx"
+	filename := newReportFilename("xlsx")
 	query := `from(bucket:"` + storeId + `") 
 				|> range(start:-0mo, stop:2mo)  
 				|> filter(fn: (r) => (r._measurement == "order" and (r._field == "value")))`
@@ -339,10 +338,10 @@ func GenerateExcelFull(storeId string, m repo.Repository, i model.Influx) string
 		// load data from influx
 		queryProducts := `from(bucket:"` + storeId + `") 
 				|> range(start:-0mo, stop:2mo)  
-				|> filter(fn: (r) => (r._measurement == "` + prod.ProductCode + `" and (r._field == "value")))`
+				|> filter(fn: (r) => (r._measurement == ` + fluxString(prod.ProductCode) + ` and (r._field == "value")))`
 		dataProducts, errInfProd := i.GetInfluxQuery(queryProducts, os.Getenv("INFLUX_ORGANIZATION"))
 		if errInfProd != nil {
-			log.Print(errInf.Error())
+			log.Print(errInfProd.Error())
 			return ""
 		}
 
@@ -379,10 +378,9 @@ func GenerateExcelFull(storeId string, m repo.Repository, i model.Influx) string
 		iIdx++
 	}
 
-	exePath, _ := filepath.Abs("./")
-	filePath := exePath + "/temp/" + filename
-	if err := f.SaveAs(filePath); err != nil {
+	if err := f.SaveAs(filepath.Join(reportsDir(), filename)); err != nil {
 		log.Println(err)
+		return ""
 	}
 
 	return filename
@@ -408,7 +406,6 @@ func ShareReport(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 	storeId := vars["storeId"]
 	date := vars["date"]
 	lang := vars["lang"]
-	exePath, _ := filepath.Abs("./")
 	store := m.GetStoreById(storeId)
 
 	if isAuthorized(w, r, m, storeId) == true {
@@ -424,18 +421,30 @@ func ShareReport(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 			return
 		}
 
+		if !utils.IsValidEmail(share.Email) {
+			utils.WriteJSONError(w, http.StatusBadRequest, "Invalid email address")
+			return
+		}
+		accountId, _ := authenticate(w, r)
+		if !emailLimiter.Allow(accountId) {
+			utils.WriteJSONError(w, http.StatusTooManyRequests, "Too many emails, try again later")
+			return
+		}
+
 		var attachments []string
 		if share.Excel == true {
-			filename := GenerateExcel(storeId, date, m)
-			attachments = append(attachments, exePath+"/temp/"+filename)
+			if filename := GenerateExcel(storeId, date, m); filename != "" {
+				attachments = append(attachments, filepath.Join(reportsDir(), filename))
+			}
 		}
 
 		if share.Pdf == true {
-			pdfFile := generatePDFReport(date, storeId, lang, m)
-			attachments = append(attachments, exePath+"/temp/"+pdfFile)
+			if pdfFile := generatePDFReport(date, storeId, lang, m); pdfFile != "" {
+				attachments = append(attachments, filepath.Join(reportsDir(), pdfFile))
+			}
 		}
 
-		utils.SendEmailWithTemplate(share.Email, "Report "+store.Url+" "+date, lang+"/shareReport", "", attachments)
+		utils.SendEmailWithTemplate(share.Email, "Report "+store.Url+" "+date, reportLang(lang)+"/shareReport", "", attachments)
 
 		// prepare data to response
 		response := simplejson.New()
