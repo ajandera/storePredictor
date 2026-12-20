@@ -60,6 +60,7 @@ frontend/.yarn-integrity
 
 # dotenv environment variables file
 frontend/.env
+docker/.env
 
 # parcel-bundler cache (https://parceljs.org/)
 frontend/.cache

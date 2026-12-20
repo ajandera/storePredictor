@@ -1,49 +1,65 @@
-version: "3"
+# All secrets are read from docker/.env (not committed).
+# Copy docker/.env.example to docker/.env and fill in your own values.
+x-postgres-env: &postgres-env
+  CLIENTS_DATA_HOST: clients-data
+  CLIENTS_DATA_USER: ${POSTGRES_USER:?set POSTGRES_USER in docker/.env}
+  CLIENTS_DATA_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+  CLIENTS_DATA_DATABASE: clients
+  CLIENTS_DATA_PORT: "5432"
+  CLIENTS_INFORMATION_HOST: clients-information-data
+  CLIENTS_INFORMATION_USER: ${POSTGRES_USER:?set POSTGRES_USER in docker/.env}
+  CLIENTS_INFORMATION_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+  CLIENTS_INFORMATION_DATABASE: information-data
+  CLIENTS_INFORMATION_PORT: "5432"
+
+x-rabbit-env: &rabbit-env
+  RABBIT_HOST: rabbit
+  RABBIT_USER: ${RABBIT_USER:?set RABBIT_USER in docker/.env}
+  RABBIT_PASS: ${RABBIT_PASS:?set RABBIT_PASS in docker/.env}
+
+x-influx-env: &influx-env
+  INFLUX_TOKEN: ${INFLUX_TOKEN:?set INFLUX_TOKEN in docker/.env}
+  INFLUX_HOST: http://graph-database:8086
+  INFLUX_ORGANIZATION: store_predictor
+
+x-backend-deps: &backend-deps
+  - clients-data
+  - clients-information-data
+  - rabbit
+
 services:
   clients-data:
     image: postgres:13
     environment:
-      - POSTGRES_PASSWORD=demo
-      - POSTGRES_USER=demo
-      - POSTGRES_DB=clients
-      - POSTGRES_EXTENSIONS=uuid-ossp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in docker/.env}
+      POSTGRES_DB: clients
+      POSTGRES_EXTENSIONS: uuid-ossp
     volumes:
       - "clients-data:/var/lib/postgresql/data"
   clients-information-data:
     image: postgres:13
     environment:
-      - POSTGRES_PASSWORD=demo
-      - POSTGRES_USER=demo
-      - POSTGRES_DB=information-data
-      - POSTGRES_EXTENSIONS=uuid-ossp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in docker/.env}
+      POSTGRES_DB: information-data
+      POSTGRES_EXTENSIONS: uuid-ossp
     volumes:
       - "information-data:/var/lib/postgresql/data"
   api:
     build: ./api
     environment:
-      - CLIENTS_DATA_HOST=clients-data
-      - CLIENTS_DATA_USER=demo
-      - CLIENTS_DATA_PASSWORD=demo
-      - CLIENTS_DATA_DATABASE=clients
-      - CLIENTS_DATA_PORT=5432
-      - CLIENTS_INFORMATION_HOST=clients-information-data
-      - CLIENTS_INFORMATION_USER=demo
-      - CLIENTS_INFORMATION_PASSWORD=demo
-      - CLIENTS_INFORMATION_DATABASE=information-data
-      - CLIENTS_INFORMATION_PORT=5432
-      - INFLUX_TOKEN=V0A3uH9ldfPyWffgbUJAjZ24t5osqozadz5e4tW3LD_a1oIEMjJE6pokArEfg8Wvt7FhjlLWPjWJPmLUaUJRnQ==
-      - INFLUX_HOST=http://graph-database:8086
-      - INFLUX_ORGANIZATION=store_predictor
-      - RABBIT_HOST=rabbit
-      - RABBIT_USER=guest
-      - RABBIT_PASS=sD9pMgCTnv8STh2y
-      - JWT_SECRET=super-secret-storepredictor-jwt-signing-key-production-32-chars
-      - SMTP_URL=mailhog
-      - SMTP_PORT=1025
-      - API_DOC=true
-      - OLLAMA_HOST=http://host.docker.internal:11434
-      - OLLAMA_MODEL=qwen2.5:7b
-    volumes: 
+      <<: [*postgres-env, *rabbit-env, *influx-env]
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in docker/.env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      SMTP_URL: ${SMTP_URL:-mailhog}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      API_DOC: ${API_DOC:-false}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+    volumes:
       - "../api/src:/application"
     ports:
       - "9999:8888"
@@ -55,18 +71,17 @@ services:
   adminer:
     image: adminer
     ports:
-      - 5050:8080
+      - "127.0.0.1:5050:8080"
   graph-database:
     image: influxdb:2.0-alpine
     environment:
-      - DOCKER_INFLUXDB_INIT_USERNAME=demo
-      - DOCKER_INFLUXDB_INIT_PASSWORD=demodemo
-      - DOCKER_INFLUXDB_INIT_ORG=store_predictor
-      - DOCKER_INFLUXDB_INIT_BUCKET=data
-      - USERNAME=demo
-      - PASSWORD=demodemo
-      - BUCKET=data
-      - ORGANIZATION=store_predictor
+      # Initial setup runs only when the data volume is empty.
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USERNAME:?set INFLUX_USERNAME in docker/.env}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?set INFLUX_PASSWORD in docker/.env}
+      DOCKER_INFLUXDB_INIT_ORG: store_predictor
+      DOCKER_INFLUXDB_INIT_BUCKET: data
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?set INFLUX_TOKEN in docker/.env}
     volumes:
       - "graph-data:/var/lib/influxdb2"
       - "graph-config:/etc/influxdb2"
@@ -74,13 +89,13 @@ services:
     container_name: sp_rabbit
     image: "rabbitmq:3-management"
     environment:
-      RABBITMQ_ERLANG_COOKIE: "SWQOKODSQALRPCLNMEQG"
-      RABBITMQ_DEFAULT_USER: "guest"
-      RABBITMQ_DEFAULT_PASS: "sD9pMgCTnv8STh2y"
+      RABBITMQ_ERLANG_COOKIE: ${RABBIT_ERLANG_COOKIE:?set RABBIT_ERLANG_COOKIE in docker/.env}
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:?set RABBIT_USER in docker/.env}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASS:?set RABBIT_PASS in docker/.env}
       RABBITMQ_DEFAULT_VHOST: "/"
     ports:
-      - "15681:15672"
-      - "5681:5672"
+      - "127.0.0.1:15681:15672"
+      - "127.0.0.1:5681:5672"
     labels:
       NAME: "rabbitmq1"
     volumes:
@@ -88,23 +103,8 @@ services:
   prediction-producer:
     build: ./prediction-producer
     environment:
-      - CLIENTS_DATA_HOST=clients-data
-      - CLIENTS_DATA_USER=demo
-      - CLIENTS_DATA_PASSWORD=demo
-      - CLIENTS_DATA_DATABASE=clients
-      - CLIENTS_DATA_PORT=5432
-      - CLIENTS_INFORMATION_HOST=clients-information-data
-      - CLIENTS_INFORMATION_USER=demo
-      - CLIENTS_INFORMATION_PASSWORD=demo
-      - CLIENTS_INFORMATION_DATABASE=information-data
-      - CLIENTS_INFORMATION_PORT=5432
-      - INFLUX_TOKEN=V0A3uH9ldfPyWffgbUJAjZ24t5osqozadz5e4tW3LD_a1oIEMjJE6pokArEfg8Wvt7FhjlLWPjWJPmLUaUJRnQ==
-      - INFLUX_HOST=http://graph-database:8086
-      - INFLUX_ORGANIZATION=store_predictor
-      - RABBIT_HOST=rabbit
-      - RABBIT_USER=guest
-      - RABBIT_PASS=sD9pMgCTnv8STh2y
-    volumes: 
+      <<: [*postgres-env, *rabbit-env, *influx-env]
+    volumes:
       - "../prediction-producer/src:/application"
     depends_on:
       - clients-data
@@ -114,23 +114,8 @@ services:
   prediction-model:
     build: ./prediction
     environment:
-      - CLIENTS_DATA_HOST=clients-data
-      - CLIENTS_DATA_USER=demo
-      - CLIENTS_DATA_PASSWORD=demo
-      - CLIENTS_DATA_DATABASE=clients
-      - CLIENTS_DATA_PORT=5432
-      - CLIENTS_INFORMATION_HOST=clients-information-data
-      - CLIENTS_INFORMATION_USER=demo
-      - CLIENTS_INFORMATION_PASSWORD=demo
-      - CLIENTS_INFORMATION_DATABASE=information-data
-      - CLIENTS_INFORMATION_PORT=5432
-      - INFLUX_TOKEN=V0A3uH9ldfPyWffgbUJAjZ24t5osqozadz5e4tW3LD_a1oIEMjJE6pokArEfg8Wvt7FhjlLWPjWJPmLUaUJRnQ==
-      - INFLUX_HOST=http://graph-database:8086
-      - INFLUX_ORGANIZATION=store_predictor
-      - RABBIT_HOST=rabbit
-      - RABBIT_USER=guest
-      - RABBIT_PASS=sD9pMgCTnv8STh2y
-    volumes: 
+      <<: [*postgres-env, *rabbit-env, *influx-env]
+    volumes:
       - "../prediction/src:/application"
     depends_on:
       - clients-data
@@ -140,47 +125,17 @@ services:
   parser-producer:
     build: ./parser-producer
     environment:
-      - CLIENTS_DATA_HOST=clients-data
-      - CLIENTS_DATA_USER=demo
-      - CLIENTS_DATA_PASSWORD=demo
-      - CLIENTS_DATA_DATABASE=clients
-      - CLIENTS_DATA_PORT=5432
-      - CLIENTS_INFORMATION_HOST=clients-information-data
-      - CLIENTS_INFORMATION_USER=demo
-      - CLIENTS_INFORMATION_PASSWORD=demo
-      - CLIENTS_INFORMATION_DATABASE=information-data
-      - CLIENTS_INFORMATION_PORT=5432
-      - RABBIT_HOST=rabbit
-      - RABBIT_USER=guest
-      - RABBIT_PASS=sD9pMgCTnv8STh2y
-    volumes: 
+      <<: [*postgres-env, *rabbit-env]
+    volumes:
       - "../parser-producer/src:/application"
-    depends_on:
-      - clients-data
-      - clients-information-data
-      - rabbit
+    depends_on: *backend-deps
   parser:
     build: ./parser
     environment:
-      - CLIENTS_DATA_HOST=clients-data
-      - CLIENTS_DATA_USER=demo
-      - CLIENTS_DATA_PASSWORD=demo
-      - CLIENTS_DATA_DATABASE=clients
-      - CLIENTS_DATA_PORT=5432
-      - CLIENTS_INFORMATION_HOST=clients-information-data
-      - CLIENTS_INFORMATION_USER=demo
-      - CLIENTS_INFORMATION_PASSWORD=demo
-      - CLIENTS_INFORMATION_DATABASE=information-data
-      - CLIENTS_INFORMATION_PORT=5432
-      - RABBIT_HOST=rabbit
-      - RABBIT_USER=guest
-      - RABBIT_PASS=sD9pMgCTnv8STh2y
-    volumes: 
+      <<: [*postgres-env, *rabbit-env]
+    volumes:
       - "../parser/src:/application"
-    depends_on:
-      - clients-data
-      - clients-information-data
-      - rabbit
+    depends_on: *backend-deps
 volumes:
   clients-data:
   information-data:

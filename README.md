@@ -51,10 +51,11 @@ Open-source version of the **storePredictor** platform to track customer behavio
 ## Installation
 
 1. Install Docker Desktop / Docker Engine from [docs.docker.com/get-docker](https://docs.docker.com/get-docker/).
-2. Start the backend services and databases from the `docker` directory:
+2. Create `docker/.env` with your own secrets (it is gitignored), then start the backend services and databases from the `docker` directory:
 
    ```bash
    cd docker
+   cp .env.example .env   # replace every "change-me" value, e.g. with `openssl rand -hex 32`
    docker compose up --build
    ```
 
@@ -68,13 +69,21 @@ Open-source version of the **storePredictor** platform to track customer behavio
 
 ## Configuration
 
-### Backend (`docker/docker-compose.yml`)
-Key environment variables configured for the API and worker containers:
-- `JWT_SECRET`: Secret key used to sign and verify `access`, `refresh`, and `restore` JWT tokens.
-- `CLIENTS_DATA_*` & `CLIENTS_INFORMATION_*`: PostgreSQL connection settings.
-- `INFLUX_HOST`, `INFLUX_TOKEN`, `INFLUX_ORGANIZATION`: InfluxDB connection settings.
-- `RABBIT_HOST`, `RABBIT_PORT`, `RABBIT_USER`, `RABBIT_PASS`: RabbitMQ connection settings.
-- `SMTP_HOST`, `SMTP_PORT`, `EMAIL_USER`, `EMAIL_PASS`: SMTP settings for password resets, supplier orders, and shared reports.
+### Backend (`docker/.env`)
+All secrets are read from `docker/.env` (template: `docker/.env.example`). Never commit real values.
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`: PostgreSQL credentials (both databases).
+- `RABBIT_USER`, `RABBIT_PASS`, `RABBIT_ERLANG_COOKIE`: RabbitMQ credentials.
+- `INFLUX_USERNAME`, `INFLUX_PASSWORD`, `INFLUX_TOKEN`: InfluxDB credentials. The admin token is created on the first start with an empty volume.
+- `JWT_SECRET`: at least 32 random characters, used to sign `access`, `refresh` and `restore` tokens. The API refuses to start without it.
+- `CORS_ALLOWED_ORIGINS`: comma separated origins allowed to call the dashboard API from a browser (e.g. `https://my.storepredictor.com`). Public tracking endpoints (`/visitors`, `/orders`, `/token`) accept any origin.
+- `TRUST_PROXY`: set to `true` only when the API runs behind a reverse proxy that sets `X-Real-Ip` / `X-Forwarded-For` (used for rate limiting).
+- `SMTP_URL`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`: SMTP settings for password resets, supplier orders and shared reports. `SMTP_INSECURE_SKIP_VERIFY=true` disables TLS certificate checks (testing only).
+- `API_DOC`: `true` enables Swagger UI at `/swagger/`. Keep it disabled in production.
+
+Security notes:
+- Login, registration, password reset, account lookup and `/ask` are rate limited per client IP. Emails are limited per account.
+- Generated reports are downloadable from `/files/<random name>` for one hour, then deleted.
+- Supplier orders can only be emailed to suppliers registered for the caller's own stores.
 
 ### Frontend (`frontend/.env`)
 Copy `frontend/env.example` to `frontend/.env`:
