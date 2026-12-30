@@ -1,4 +1,4 @@
-module main
+module storepredictor/prediction-producer
 
 go 1.27.0
 
@@ -7,14 +7,13 @@ toolchain go1.27.3
 require (
 	github.com/ajandera/sp_model v0.0.0-20261123112444-c14b90f85b30
 	github.com/bitly/go-simplejson v0.5.0
-	github.com/streadway/amqp v1.0.0
+	github.com/google/uuid v1.3.1
 	github.com/wagslane/go-rabbitmq v0.12.3
 )
 
 require (
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
 	github.com/bmizerany/assert v0.0.0-20160611221934-b7ed37b82869 // indirect
-	github.com/google/uuid v1.3.1 // indirect
 	github.com/influxdata/influxdb-client-go/v2 v2.13.0 // indirect
 	github.com/influxdata/line-protocol v0.0.0-20200327222509-2487e7298839 // indirect
 	github.com/jackc/chunkreader/v2 v2.0.1 // indirect

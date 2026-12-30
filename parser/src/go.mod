@@ -1,4 +1,4 @@
-module main
+module storepredictor/parser
 
 go 1.27.0
 
@@ -7,7 +7,6 @@ toolchain go1.27.3
 require (
 	github.com/ajandera/sp_model v0.0.0-20261123112444-c14b90f85b30
 	github.com/gocolly/colly/v2 v2.1.0
-	github.com/streadway/amqp v0.0.0-20190827072141-edfb9018d271
 	github.com/wagslane/go-rabbitmq v0.12.3
 )
 
