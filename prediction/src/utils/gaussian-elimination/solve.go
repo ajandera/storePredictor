@@ -3,7 +3,7 @@ package gaussian
 import (
 	"errors"
 	"fmt"
-	"main/utils/rational"
+	"storepredictor/prediction/utils/rational"
 	"strconv"
 )
 

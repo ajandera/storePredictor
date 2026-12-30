@@ -1,4 +1,4 @@
-module main
+module storepredictor/prediction
 
 go 1.27.0
 
@@ -7,10 +7,10 @@ toolchain go1.27.3
 require (
 	github.com/ajandera/sp_model v0.0.0-20261123112444-c14b90f85b30
 	github.com/gonum/matrix v0.0.0-20181209220409-c518dec07be9
-	github.com/montanaflynn/stats v0.7.0
-	github.com/streadway/amqp v1.0.0
+	github.com/google/uuid v1.3.1
 	github.com/wagslane/go-rabbitmq v0.12.3
 	gonum.org/v1/gonum v0.12.0
+	gorm.io/gorm v1.24.7-0.20230306060331-85eaf9eeda11
 )
 
 require (
@@ -19,7 +19,6 @@ require (
 	github.com/gonum/floats v0.0.0-20181209220543-c233463c7e82 // indirect
 	github.com/gonum/internal v0.0.0-20181124074243-f884aa714029 // indirect
 	github.com/gonum/lapack v0.0.0-20181123203213-e4cdc5a0bff9 // indirect
-	github.com/google/uuid v1.3.1 // indirect
 	github.com/influxdata/influxdb-client-go/v2 v2.13.0 // indirect
 	github.com/influxdata/line-protocol v0.0.0-20210922203350-b1ad95c89adf // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
@@ -33,5 +32,4 @@ require (
 	golang.org/x/net v0.17.0 // indirect
 	golang.org/x/text v0.13.0 // indirect
 	gorm.io/driver/postgres v1.5.0 // indirect
-	gorm.io/gorm v1.24.7-0.20230306060331-85eaf9eeda11 // indirect
 )

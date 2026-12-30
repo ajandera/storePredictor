@@ -2,7 +2,7 @@ package gaussian
 
 import (
 	"encoding/json"
-	"main/utils/rational"
+	"storepredictor/prediction/utils/rational"
 	"sync"
 )
 
