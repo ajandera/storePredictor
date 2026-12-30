@@ -85,6 +85,18 @@ Security notes:
 - Generated reports are downloadable from `/files/<random name>` for one hour, then deleted.
 - Supplier orders can only be emailed to suppliers registered for the caller's own stores.
 
+### Background jobs
+- `parser-producer` and `prediction-producer` queue jobs once at start and then every day at `PARSER_SCHEDULE_AT` / `PREDICTION_SCHEDULE_AT` (`HH:MM` in `TZ`). Set `RUN_ONCE=true` to run once and exit, e.g. from an external cron.
+- The prediction worker acknowledges a job only after it is finished. A job that fails because of a temporary error (e.g. InfluxDB unavailable) is retried up to 3 times. Invalid jobs and jobs that still fail after the retries are discarded and logged.
+- To keep discarded jobs for inspection, add a dead-letter policy in RabbitMQ (this does not need the queues to be re-created):
+
+  ```bash
+  docker exec sp_rabbit rabbitmqctl set_policy dead-letter "^(prediction|parser)$" \
+    '{"dead-letter-exchange":"","dead-letter-routing-key":"failed-jobs"}' --apply-to queues
+  docker exec sp_rabbit rabbitmqadmin declare queue name=failed-jobs durable=true
+  ```
+- `PREDICTION_HISTORY_DAYS` (default 91) sets how many days of history the forecasting models use.
+
 ### Frontend (`frontend/.env`)
 Copy `frontend/env.example` to `frontend/.env`:
 

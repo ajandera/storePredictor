@@ -48,6 +48,7 @@ services:
       - "information-data:/var/lib/postgresql/data"
   api:
     build: ./api
+    restart: unless-stopped
     environment:
       <<: [*postgres-env, *rabbit-env, *influx-env]
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in docker/.env}
@@ -102,8 +103,12 @@ services:
       - "./docker/rabbitmq:/var/lib/rabbitmq:rw"
   prediction-producer:
     build: ./prediction-producer
+    restart: unless-stopped
     environment:
       <<: [*postgres-env, *rabbit-env, *influx-env]
+      # daily run time (HH:MM, container time); RUN_ONCE=true for an external cron
+      SCHEDULE_AT: ${PREDICTION_SCHEDULE_AT:-02:00}
+      TZ: ${TZ:-Europe/Prague}
     volumes:
       - "../prediction-producer/src:/application"
     depends_on:
@@ -113,8 +118,10 @@ services:
       - graph-database
   prediction-model:
     build: ./prediction
+    restart: unless-stopped
     environment:
       <<: [*postgres-env, *rabbit-env, *influx-env]
+      PREDICTION_HISTORY_DAYS: ${PREDICTION_HISTORY_DAYS:-91}
     volumes:
       - "../prediction/src:/application"
     depends_on:
@@ -124,13 +131,17 @@ services:
       - graph-database
   parser-producer:
     build: ./parser-producer
+    restart: unless-stopped
     environment:
       <<: [*postgres-env, *rabbit-env]
+      SCHEDULE_AT: ${PARSER_SCHEDULE_AT:-01:00}
+      TZ: ${TZ:-Europe/Prague}
     volumes:
       - "../parser-producer/src:/application"
     depends_on: *backend-deps
   parser:
     build: ./parser
+    restart: unless-stopped
     environment:
       <<: [*postgres-env, *rabbit-env]
     volumes:
