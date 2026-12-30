@@ -436,65 +436,61 @@ func GetStats(w http.ResponseWriter, r *http.Request, m repo.Repository, i model
 	}
 }
 
-// GetPredictionR2 function to calculate r-square
-
+// GetPredictionR2 function to calculate r-square of the one day ahead order forecast
+// over the last 3 months: every actual value ("d0") is compared with the forecast made
+// the day before for the same date ("d01").
 func GetPredictionR2(storeId string, m repo.Repository, i model.Influx) float64 {
-	var result float64
-	sum := 0.00
-	sumAvg := 0.00
-	from := "3"
-	to := "0"
-	var influxResponse []InfluxResponse
-	// load data from influx
-	query := `from(bucket:"` + storeId + `") |> range(start:-` + from + `mo, stop:` + to + `mo)  |> filter(fn: (r) => (r._measurement == "order" and r._field == "value"))`
+	query := `from(bucket:"` + storeId + `") |> range(start:-3mo, stop:0mo)  |> filter(fn: (r) => (r._measurement == "order" and r._field == "value"))`
 	data, err := i.GetInfluxQuery(query, os.Getenv("INFLUX_ORGANIZATION"))
 	if err != nil || data == nil {
 		log.Println("r2 query:", err)
 		return 0
 	}
-	// Iterate over query response
-	var sumForAvg float64 = 0.0
-	var counter float64 = 0.0
+	actual := map[string]float64{}
+	predicted := map[string]float64{}
 	for data.Next() {
-		// Notice when group key has changed
-		if data.TableChanged() {
-			//fmt.Printf("table: %s\n", data.TableMetadata().String())
+		v, errV := strconv.ParseFloat(fmt.Sprint(data.Record().Value()), 64)
+		if errV != nil {
+			continue
 		}
-		// Access data
-
-		influxResponse = append(influxResponse, InfluxResponse{
-			fmt.Sprint(data.Record().ValueByKey("daysToMeasurement")),
-			fmt.Sprint(data.Record().Value()),
-			data.Record().Time().String()})
-	}
-
-	for _, v := range influxResponse {
-		var o float64
-		if v.Index == "d0" {
-			o, _ = strconv.ParseFloat(v.Val, 64)
-			sumForAvg += o
-			counter++
+		day := data.Record().Time().UTC().Format("2006-01-02")
+		switch fmt.Sprint(data.Record().ValueByKey("daysToMeasurement")) {
+		case "d0":
+			actual[day] = v
+		case "d01":
+			predicted[day] = v
 		}
 	}
-	avg := sumForAvg / counter
-	for _, v := range influxResponse {
-		if v.Index == "d0" {
-			var orders float64
-			var predictOrder float64
-			orders, _ = strconv.ParseFloat(v.Val, 64)
-			for _, v2 := range influxResponse {
-				if v2.Date == v2.Date {
-					predictOrder, _ = strconv.ParseFloat(v2.Val, 64)
-				}
-			}
-			sum += (orders - predictOrder) * (orders - predictOrder)
-			sumAvg += (orders - avg) * (orders - avg)
+	var a, p []float64
+	for day, v := range actual {
+		if f, ok := predicted[day]; ok {
+			a = append(a, v)
+			p = append(p, f)
 		}
 	}
+	return rSquared(a, p)
+}
 
-	// calculate r2
-	result = 1 - (sum / sumAvg)
-	return result
+// rSquared returns the coefficient of determination of predictions p for actual values a.
+// It returns 0 when it cannot be computed (no pairs or constant actual values).
+func rSquared(a []float64, p []float64) float64 {
+	if len(a) == 0 || len(a) != len(p) {
+		return 0
+	}
+	mean := 0.0
+	for _, v := range a {
+		mean += v
+	}
+	mean /= float64(len(a))
+	ssRes, ssTot := 0.0, 0.0
+	for k := range a {
+		ssRes += (a[k] - p[k]) * (a[k] - p[k])
+		ssTot += (a[k] - mean) * (a[k] - mean)
+	}
+	if ssTot == 0 {
+		return 0
+	}
+	return 1 - ssRes/ssTot
 }
 
 // maxRangeMonths limits how far back/forward prediction queries may reach.

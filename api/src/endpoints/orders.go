@@ -74,8 +74,9 @@ func Orders(w http.ResponseWriter, r *http.Request, m repo.Repository) {
 
 	// check code
 	u, err := url.Parse(o.Url)
-	if err != nil {
-		log.Println(err)
+	if err != nil || u.Hostname() == "" {
+		utils.WriteJSONError(w, http.StatusBadRequest, "Not valid store url")
+		return
 	}
 
 	response := simplejson.New()
